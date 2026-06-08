@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정읍시노인복지관 일자리 통합 관리망</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+<header class="bg-indigo-900 text-white shadow-md px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+        <div class="bg-white text-indigo-900 p-2 rounded-xl shadow-inner">
+            <i class="fa-solid fa-calendar-check text-2xl"></i>
+        </div>
+        <div>
+            <h1 class="text-xl font-bold tracking-tight">정읍시노인복지관 일자리 통합 관리망</h1>
+            <p class="text-xs text-indigo-200">노인복지관 담당자 맞춤형 통합 업무 & 예산 스케줄러</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-4">
+        <!-- Weather / Issue Alert Widget -->
+        <div id="weatherAlert" class="bg-indigo-800/80 px-4 py-1.5 rounded-lg border border-indigo-700 text-xs flex items-center gap-2">
+            <span id="weatherStatusDot" class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="font-medium text-indigo-100" id="weatherAlertText">오늘의 기상 정보: 양호 (실외 활동 정상 진행)</span>
+            <button onclick="editWeatherAlert()" class="text-indigo-300 hover:text-white ml-2"><i class="fa-solid fa-pen text-[10px]"></i></button>
+        </div>
+        <div class="text-right text-xs text-indigo-100 hidden md:block">
+            <span class="font-semibold block" id="currentDateDisplay">오늘 날짜 표시 중...</span>
+            <span class="opacity-75">노인일자리팀 조은진 담당자</span>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container -->
+<div class="flex-1 flex flex-col lg:flex-row">
+    
+    <!-- Left Navigation / Filter Sidebar -->
+    <aside class="w-full lg:w-64 bg-white border-r border-slate-200 p-6 flex flex-col gap-6 shrink-0">
+        <div>
+            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">일정 및 자원 관리</h2>
+            <nav class="flex flex-col gap-1">
+                <button onclick="switchView('monthly')" id="btn-view-monthly" class="nav-btn active flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium text-indigo-600 bg-indigo-50 transition-all duration-150 w-full text-left">
+                    <span class="flex items-center gap-3"><i class="fa-regular fa-calendar-days text-base"></i>월간 일정표</span>
+                    <span class="bg-indigo-100 text-indigo-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold" id="monthly-count">0</span>
+                </button>
+                <button onclick="switchView('weekly')" id="btn-view-weekly" class="nav-btn flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all duration-150 w-full text-left">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-calendar-week text-base"></i>주간 일정표</span>
+                    <span class="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold" id="weekly-count">0</span>
+                </button>
+                <button onclick="switchView('daily')" id="btn-view-daily" class="nav-btn flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all duration-150 w-full text-left">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-clock text-base"></i>일일 동선</span>
+                    <span class="bg-slate-100 text-slate-700 text-[10px] px-1.5 py-0.5 rounded-full font-bold" id="daily-count">0</span>
+                </button>
+                <button onclick="switchView('admin-edu')" id="btn-view-admin-edu" class="nav-btn flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all duration-150 w-full text-left">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-graduation-cap text-base"></i>교육 & 법정행정</span>
+                </button>
+                <button onclick="switchView('budget')" id="btn-view-budget" class="nav-btn flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all duration-150 w-full text-left">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-wallet text-base text-emerald-600"></i>사업단 예산 관리</span>
+                </button>
+            </nav>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <!-- Business Units Filter -->
+        <div>
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">담당 사업단 필터</h2>
+                <button onclick="resetUnitFilter()" class="text-[10px] text-slate-400 hover:text-indigo-600 transition-colors">전체보기</button>
+            </div>
+            <div class="flex flex-col gap-2" id="unitFilterGroup">
+                <button onclick="setUnitFilter('복지시설도우미')" id="filter-btn-복지시설도우미" class="unit-filter-btn flex items-center gap-3 w-full px-3 py-2 text-xs rounded-lg text-left font-medium border border-slate-100 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                    <span class="w-3 h-3 rounded bg-blue-500"></span>
+                    <span class="flex-1 truncate">복지시설도우미</span>
+                </button>
+                <button onclick="setUnitFilter('청결케어서비스')" id="filter-btn-청결케어서비스" class="unit-filter-btn flex items-center gap-3 w-full px-3 py-2 text-xs rounded-lg text-left font-medium border border-slate-100 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                    <span class="w-3 h-3 rounded bg-emerald-500"></span>
+                    <span class="flex-1 truncate">청결케어서비스</span>
+                </button>
+                <button onclick="setUnitFilter('손길나눔공방')" id="filter-btn-손길나눔공방" class="unit-filter-btn flex items-center gap-3 w-full px-3 py-2 text-xs rounded-lg text-left font-medium border border-slate-100 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                    <span class="w-3 h-3 rounded bg-orange-500"></span>
+                    <span class="flex-1 truncate">손길나눔공방</span>
+                </button>
+                <button onclick="setUnitFilter('공통행정')" id="filter-btn-공통행정" class="unit-filter-btn flex items-center gap-3 w-full px-3 py-2 text-xs rounded-lg text-left font-medium border border-slate-100 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                    <span class="w-3 h-3 rounded bg-purple-500"></span>
+                    <span class="flex-1 truncate">공통 행정</span>
+                </button>
+                <button onclick="setUnitFilter('개인교육')" id="filter-btn-개인교육" class="unit-filter-btn flex items-center gap-3 w-full px-3 py-2 text-xs rounded-lg text-left font-medium border border-slate-100 bg-white hover:bg-slate-50 text-slate-700 transition-all">
+                    <span class="w-3 h-3 rounded bg-rose-500"></span>
+                    <span class="flex-1 truncate">개인 교육 / 출장</span>
+                </button>
+            </div>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <!-- D-Day & Quick Status -->
+        <div class="mt-auto space-y-4">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                <div class="flex items-center gap-2 text-indigo-900 font-semibold text-xs mb-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>행정 및 시스템 마감일</span>
+                </div>
+                <div class="space-y-2.5 text-xs text-slate-600" id="sidebar-dday-list">
+                    <!-- 실시간 연동되어 최단 d-day 2건이 삽입됩니다 -->
+                </div>
+            </div>
+            
+            <button onclick="openAddModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl shadow-md flex items-center justify-center gap-2 font-semibold transition-all">
+                <i class="fa-solid fa-plus"></i>
+                <span>새 일정 등록하기</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="flex-1 p-6 flex flex-col gap-6 overflow-x-hidden">
+        
+        <!-- Controls and Quick Filter Banner -->
+        <section class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center gap-4 shadow-sm">
+            <div class="flex items-center gap-4">
+                <button onclick="changePeriod(-1)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-all"><i class="fa-solid fa-chevron-left"></i></button>
+                <h3 class="text-lg font-bold text-slate-800" id="currentPeriodLabel">2026년 6월</h3>
+                <button onclick="changePeriod(1)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-all"><i class="fa-solid fa-chevron-right"></i></button>
+                <button onclick="setToday()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all">오늘로 이동</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-indigo-900 bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-full font-semibold" id="filterStatusText">필터: 모든 사업단</span>
+                <button onclick="resetUnitFilter()" id="clearFilterBtn" class="hidden text-xs text-red-500 hover:underline ml-2">필터 해제</button>
+            </div>
+        </section>
+
+        <!-- Dynamic Views Sections -->
+        
+        <!-- 1. MONTHLY VIEW -->
+        <section id="view-section-monthly" class="view-section flex-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <!-- Calendar Legend & Month Title -->
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-indigo-900" id="monthlyCalendarTitle">업무 캘린더</span>
+                </div>
+                <div class="flex items-center gap-3 text-[10px] font-semibold text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-red-500"></span>공휴일/일요일</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-blue-500"></span>토요일</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-indigo-600"></span>오늘</span>
+                </div>
+            </div>
+            <!-- Calendar Grid Header -->
+            <div class="grid grid-cols-7 gap-2 mb-4 text-center font-bold text-xs text-slate-400 uppercase tracking-wider">
+                <div class="text-red-500 py-1">일</div>
+                <div class="py-1">월</div>
+                <div class="py-1">화</div>
+                <div class="py-1">수</div>
+                <div class="py-1">목</div>
+                <div class="py-1">금</div>
+                <div class="text-blue-500 py-1">토</div>
+            </div>
+            <!-- Calendar Days -->
+            <div class="grid grid-cols-7 gap-2 flex-1 min-h-[450px]" id="calendarDaysGrid">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- 2. WEEKLY VIEW -->
+        <section id="view-section-weekly" class="view-section hidden flex-1 flex flex-col gap-4">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 flex-1" id="weeklyDaysGrid">
+                <!-- Days columns injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- 3. DAILY VIEW -->
+        <section id="view-section-daily" class="view-section hidden flex flex-col lg:flex-row gap-6">
+            <!-- Left Side: Daily Timeline -->
+            <div class="flex-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-6">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                        <span id="dailyDateTitle">시간별 일정</span>
+                    </h4>
+                    <span class="text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full" id="dailyTotalCount">일정 0건</span>
+                </div>
+                <div class="space-y-3" id="dailyTimeline">
+                    <!-- Hourly Timeline Rows -->
+                </div>
+            </div>
+
+            <!-- Right Side: Daily Checklist & Incident Log -->
+            <div class="w-full lg:w-80 flex flex-col gap-6">
+                <!-- Checklist -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-square-check text-emerald-500"></i>
+                            <span>오늘의 체크리스트</span>
+                        </h4>
+                        <button onclick="addChecklistItem()" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i>추가</button>
+                    </div>
+                    <ul class="space-y-2.5 flex-1" id="dailyChecklist">
+                        <!-- Injected via JS -->
+                    </ul>
+                </div>
+
+                <!-- Emergency Incident Log -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2 text-red-600">
+                            <i class="fa-solid fa-kit-medical"></i>
+                            <span>긴급 및 특이사항 대장</span>
+                        </h4>
+                        <button onclick="openIncidentModal()" class="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-1 rounded-lg text-xs font-semibold transition-all"><i class="fa-solid fa-plus mr-1"></i>기록</button>
+                    </div>
+                    <div class="space-y-3" id="incidentLogContainer">
+                        <!-- Incident entries injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ADMIN & EDUCATION MANAGEMENT VIEW -->
+        <section id="view-section-admin-edu" class="view-section hidden flex flex-col gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: Coordinator Education & Business Unit Safety Sessions (Sub-Tabbed UI) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2 text-rose-600">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>일자리 교육 현황 관리</span>
+                        </h4>
+                        <button onclick="openAddModal(activeEduTab === 'business' ? 'edu_business' : 'edu_personal')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs px-2.5 py-1 rounded-lg font-semibold">
+                            <i class="fa-solid fa-plus mr-1"></i>교육 일정 등록
+                        </button>
+                    </div>
+
+                    <!-- Sub-tabs to switch between Participant and Coordinator education -->
+                    <div class="bg-slate-100 p-1 rounded-xl flex gap-1 mb-4 shrink-0">
+                        <button onclick="switchEduTab('business')" id="edu-tab-business" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all text-center">
+                            일자리 참여자 교육
+                        </button>
+                        <button onclick="switchEduTab('personal')" id="edu-tab-personal" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all text-center">
+                            일자리 담당자 교육
+                        </button>
+                    </div>
+
+                    <div class="space-y-4 flex-1 overflow-y-auto" id="educationListContainer">
+                        <!-- Education List Injected -->
+                    </div>
+                </div>
+
+                <!-- Right: Common Administrative Deadlines -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2 text-purple-600">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            <span>공통 연간 행정 일정</span>
+                        </h4>
+                        <button onclick="openAdminDeadlineModal()" class="bg-purple-50 hover:bg-purple-100 text-purple-600 text-xs px-2.5 py-1 rounded-lg font-semibold"><i class="fa-solid fa-plus mr-1"></i>새 행정일정 등록</button>
+                    </div>
+                    
+                    <div class="space-y-5 flex-1">
+                        <!-- System Deadlines Tasks -->
+                        <div class="space-y-3">
+                            <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">주요 연간 행정 업무 (더블 클릭 또는 우측 아이콘을 클릭해 편집)</h5>
+                            <div class="space-y-2" id="adminDeadlinesList">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BUDGET VIEW SECTION -->
+        <section id="view-section-budget" class="view-section hidden flex flex-col gap-6">
+            
+            <!-- Business Unit Sub-Tabs Navigation inside Budget View -->
+            <div class="bg-white p-2 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
+                <button onclick="switchBudgetTab('복지시설도우미')" id="budget-tab-복지시설도우미" class="budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all">
+                    <span class="w-2 h-2 rounded-full bg-blue-300"></span>
+                    복지시설도우미
+                </button>
+                <button onclick="switchBudgetTab('청결케어서비스')" id="budget-tab-청결케어서비스" class="budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    청결케어서비스
+                </button>
+                <button onclick="switchBudgetTab('손길나눔공방')" id="budget-tab-손길나눔공방" class="budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                    손길나눔공방
+                </button>
+                <button onclick="switchBudgetTab('공통행정')" id="budget-tab-공통행정" class="budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">
+                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                    공통 행정
+                </button>
+            </div>
+
+            <!-- Aggregated Metric Cards for Selected Unit -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 relative">
+                    <div class="p-3.5 bg-blue-50 text-blue-600 rounded-xl">
+                        <i class="fa-solid fa-money-bill-wave text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] text-slate-400 font-bold block">배정 예산 총액</span>
+                            <button onclick="editUnitAllocatedBudget()" class="text-slate-400 hover:text-indigo-600 p-1 rounded transition-all" title="배정액 직접 수정">
+                                <i class="fa-solid fa-pen text-[10px]"></i>
+                            </button>
+                        </div>
+                        <span class="text-lg font-bold text-slate-800" id="unit-budget-sum">₩0</span>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3.5 bg-orange-50 text-orange-600 rounded-xl">
+                        <i class="fa-solid fa-receipt text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 font-bold block">사용한 예산 (자동 합계)</span>
+                        <span class="text-lg font-bold text-orange-600" id="unit-used-sum">₩0</span>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-wallet text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-400 font-bold block">남은 예산 (잔액 계산)</span>
+                        <span class="text-lg font-bold text-emerald-600" id="unit-remaining-sum">₩0</span>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-3.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i class="fa-solid fa-percent text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-[11px] text-slate-400 font-bold block">평균 집행률</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-bold text-indigo-600" id="unit-ratio-text">0%</span>
+                            <div class="flex-1 bg-slate-100 rounded-full h-2">
+                                <div id="unit-ratio-bar" class="bg-indigo-600 h-2 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget items table & actions -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col flex-1">
+                <div class="flex justify-between items-center flex-wrap gap-4 mb-6">
+                    <div>
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-coins text-emerald-600"></i>
+                            <span id="unit-budget-title">복지시설도우미 품목별 집행 현황</span>
+                        </h4>
+                        <p class="text-xs text-slate-400 mt-1">해당 사업단의 운영비, 재료비, 피복비 등 상세 예산 품목의 수립 및 집행 완료 내역을 통제합니다.</p>
+                    </div>
+                    <button onclick="openBudgetModalFromActiveTab()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>새 예산 품목 등록</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-3 px-4">품목명</th>
+                                <th class="py-3 px-4 text-right">집행 예산 (배정액)</th>
+                                <th class="py-3 px-4 text-right">집행 완료 (사용액)</th>
+                                <th class="py-3 px-4 text-right">남은 예산 (잔액)</th>
+                                <th class="py-3 px-4">집행률</th>
+                                <th class="py-3 px-4 text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budgetItemsTableBody" class="divide-y divide-slate-100">
+                            <!-- Injected dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="budgetNoData" class="hidden text-center py-12 text-slate-400 italic text-xs">
+                    이 사업단에 등록된 예산 품목이 존재하지 않습니다. 상단의 '새 예산 품목 등록' 단추를 통해 첫 예산 항목을 작성해 주세요.
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- GLOBAL MODAL: ADD / EDIT SCHEDULE -->
+<div id="scheduleModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200 max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="bg-indigo-900 text-white p-5 flex justify-between items-center">
+            <h3 class="text-lg font-bold flex items-center gap-2" id="modalTitle">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <span>일정 추가 / 수정</span>
+            </h3>
+            <button onclick="closeScheduleModal()" class="text-white hover:text-indigo-200 transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <!-- Modal Body -->
+        <form id="scheduleForm" onsubmit="saveSchedule(event)" class="p-6 space-y-4 flex-1 overflow-y-auto">
+            <input type="hidden" id="event-id">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">사업단 구분 *</label>
+                    <select id="event-unit" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="복지시설도우미">복지시설도우미</option>
+                        <option value="청결케어서비스">청결케어서비스</option>
+                        <option value="손길나눔공방">손길나눔공방</option>
+                        <option value="공통행정">공통 행정</option>
+                        <option value="개인교육">개인 교육 / 출장</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">일정 구분 *</label>
+                    <select id="event-type" required onchange="toggleEduDetailsVisibility()" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="work">일반 운영/현장점검</option>
+                        <option value="admin">행정업무</option>
+                        <option value="edu_personal">담당자 개인교육</option>
+                        <option value="edu_business">참여자 안전/소양교육</option>
+                        <option value="meeting">회의/간담회</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">일정 제목 *</label>
+                <input type="text" id="event-title" required placeholder="예: 혹서기 안전조끼 배출 및 현장점검" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">날짜 *</label>
+                    <input type="date" id="event-date" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">시작 시각 *</label>
+                    <input type="time" id="event-start" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">종료 시각</label>
+                    <input type="time" id="event-end" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">장소</label>
+                    <input type="text" id="event-location" placeholder="예: 소강당, 수영공원" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">대상 및 인원</label>
+                    <input type="text" id="event-target" placeholder="예: 참여자 25명, 신규상담자" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <!-- Conditional Section for Safety/Season Education Sessions -->
+            <div id="edu-details-section" class="bg-rose-50/50 p-4 rounded-xl border border-rose-100 space-y-3 hidden">
+                <div class="flex justify-between items-center">
+                    <h5 class="text-xs font-bold text-rose-800"><i class="fa-solid fa-graduation-cap mr-1"></i> 교육 부가 정보 (통계용)</h5>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-700 mb-1">참석 대상 목표 (명)</label>
+                        <input type="number" id="edu-target-count" placeholder="30" class="w-full border border-rose-200 bg-white px-2.5 py-1.5 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-700 mb-1">실제 참석/이수 (명)</label>
+                        <input type="number" id="edu-completed-count" placeholder="28" class="w-full border border-rose-200 bg-white px-2.5 py-1.5 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">상세 내용 및 비고</label>
+                <textarea id="event-description" placeholder="일정에 대한 세부사항이나 지시사항을 기록하세요." rows="3" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between gap-3 border-t border-slate-100">
+                <button type="button" onclick="deleteSchedule()" id="btn-delete-schedule" class="hidden bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-xl text-sm font-semibold transition-all">삭제</button>
+                <div class="flex gap-2 ml-auto">
+                    <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl text-sm font-semibold transition-all">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all">저장하기</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- GLOBAL MODAL: EMERGENCY INCIDENT LOG -->
+<div id="incidentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200">
+        <div class="bg-red-600 text-white p-5 flex justify-between items-center">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fa-solid fa-kit-medical animate-bounce"></i>
+                <span>긴급/특이사항 등록</span>
+            </h3>
+            <button onclick="closeIncidentModal()" class="text-white hover:text-red-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form id="incidentForm" onsubmit="saveIncident(event)" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">해당 사업단 *</label>
+                <select id="incident-unit" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="복지시설도우미">복지시설도우미</option>
+                    <option value="청결케어서비스">청결케어서비스</option>
+                    <option value="손길나눔공방">손길나눔공방</option>
+                    <option value="공통행정">공통 행정</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">발생 유형 *</label>
+                <select id="incident-type" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="사고/상해">현장 부상 / 안전 사고</option>
+                    <option value="민원/갈등">주민 민원 / 참여자 갈등</option>
+                    <option value="물품분실/파손">공용 물품 분실 및 파손</option>
+                    <option value="무단결근/이탈">지속적 무단결근 및 이탈</option>
+                    <option value="기타">기타 중요 현장 특이사항</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">발생 일자 *</label>
+                <input type="date" id="incident-date" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">상세 설명 *</label>
+                <textarea id="incident-text" required placeholder="예: 복지시설도우미 김ㅇㅇ 어르신 활동 중 계단에서 미끄러짐 발생. 즉시 인근 병원 이송 및 보호자 연락 완료." rows="3" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+            </div>
+            <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                <button type="button" onclick="closeIncidentModal()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl text-sm font-semibold transition-all">취소</button>
+                <button type="submit" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all">등록하기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- GLOBAL MODAL: BUDGET ITEM -->
+<div id="budgetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200">
+        <div class="bg-emerald-800 text-white p-5 flex justify-between items-center">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fa-solid fa-coins"></i>
+                <span id="budgetModalTitle">새 예산 품목 등록</span>
+            </h3>
+            <button onclick="closeBudgetModal()" class="text-white hover:text-emerald-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form id="budgetForm" onsubmit="saveBudgetItem(event)" class="p-6 space-y-4">
+            <input type="hidden" id="budget-id">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">대상 사업단 *</label>
+                <select id="budget-unit" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="복지시설도우미">복지시설도우미</option>
+                    <option value="청결케어서비스">청결케어서비스</option>
+                    <option value="손길나눔공방">손길나눔공방</option>
+                    <option value="공통행정">공통 행정</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">품목명 (예산 항목) *</label>
+                <input type="text" id="budget-title" required placeholder="예: 혹서기 쿨스카프 구입" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">배정 예산 (원) *</label>
+                    <input type="number" id="budget-allocated" required placeholder="1200000" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">집행 완료액 (사용액, 원) *</label>
+                    <input type="number" id="budget-used" required placeholder="850000" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+            <div class="pt-4 flex justify-between gap-2 border-t border-slate-100">
+                <button type="button" onclick="deleteBudgetItem()" id="btn-delete-budget" class="hidden bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-xl text-sm font-semibold transition-all">삭제</button>
+                <div class="flex gap-2 ml-auto">
+                    <button type="button" onclick="closeBudgetModal()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl text-sm font-semibold transition-all">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all">저장하기</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- GLOBAL MODAL: ADMIN DEADLINE -->
+<div id="adminDeadlineModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200">
+        <div class="bg-purple-900 text-white p-5 flex justify-between items-center">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span id="adminDeadlineModalTitle">연간 행정 일정 등록</span>
+            </h3>
+            <button onclick="closeAdminDeadlineModal()" class="text-white hover:text-purple-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <form id="adminDeadlineForm" onsubmit="saveAdminDeadline(event)" class="p-6 space-y-4">
+            <input type="hidden" id="deadline-id">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">행정 과업명 *</label>
+                <input type="text" id="deadline-title" required placeholder="예: 참여자 실태조사 및 보조금 정산보고" class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">마감기한 날짜 *</label>
+                    <input type="date" id="deadline-date" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">우선 순위 *</label>
+                    <select id="deadline-priority" required class="w-full border border-slate-200 px-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="high">긴급 (High)</option>
+                        <option value="normal">보통 (Normal)</option>
+                        <option value="low">여유 (Low)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="pt-4 flex justify-between gap-2 border-t border-slate-100">
+                <button type="button" onclick="deleteAdminDeadline()" id="btn-delete-deadline" class="hidden bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-xl text-sm font-semibold transition-all">삭제</button>
+                <div class="flex gap-2 ml-auto">
+                    <button type="button" onclick="closeAdminDeadlineModal()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl text-sm font-semibold transition-all">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all">저장하기</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global variables & state storage
+    let user = null;
+    let currentYear = 2026;
+    let currentMonth = 5; // June (0-indexed: 0=Jan, 5=Jun)
+    let selectedDateStr = "2026-06-08"; // Default selected date
+    let selectedUnitFilter = null; // Filter logic
+    let activeView = "monthly"; // Tab switcher
+    let activeEduTab = "business"; // Education inside view tab
+    let activeBudgetTab = "복지시설도우미"; // Budget inside view tab
+
+    // Main local cache for live updates
+    let events = [];
+    let checklist = [];
+    let incidents = [];
+    let budgetItems = [];
+    let adminDeadlines = [];
+    let weatherAlertText = "오늘의 기상 정보: 양호 (실외 활동 정상 진행)";
+
+    // Budget assignment memory
+    let unitAllocBudget = {
+        "복지시설도우미": 15000000,
+        "청결케어서비스": 10000000,
+        "손길나눔공방": 12000000,
+        "공통행정": 8000000
+    };
+
+    // Initialize Firebase
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'jeongeup-senior-job';
+
+    // Firebase Auth flow (Custom token -> Anonymous fallback)
+    const initAuth = async () => {
+        try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        } catch (e) {
+            console.error("Auth initialization failed", e);
+        }
+    };
+    initAuth();
+
+    onAuthStateChanged(auth, (usr) => {
+        user = usr;
+        if (user) {
+            setupLiveListeners();
+        }
+    });
+
+    // Setup Firestore paths and listeners (Rules adhered: strictly inside /artifacts/{appId}/public/data/)
+    function setupLiveListeners() {
+        if (!user) return;
+
+        // Path helpers
+        const getCollectionRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+
+        // 1. Events collection
+        onSnapshot(getCollectionRef('events'), (snapshot) => {
+            events = [];
+            snapshot.forEach((doc) => {
+                events.push({ id: doc.id, ...doc.data() });
+            });
+            renderAll();
+        }, (err) => console.error("Events fetch failed", err));
+
+        // 2. Checklist collection
+        onSnapshot(getCollectionRef('checklist'), (snapshot) => {
+            checklist = [];
+            snapshot.forEach((doc) => {
+                checklist.push({ id: doc.id, ...doc.data() });
+            });
+            renderChecklist();
+        }, (err) => console.error("Checklist fetch failed", err));
+
+        // 3. Incidents log collection
+        onSnapshot(getCollectionRef('incidents'), (snapshot) => {
+            incidents = [];
+            snapshot.forEach((doc) => {
+                incidents.push({ id: doc.id, ...doc.data() });
+            });
+            renderIncidents();
+        }, (err) => console.error("Incidents fetch failed", err));
+
+        // 4. Budget Items collection
+        onSnapshot(getCollectionRef('budget_items'), (snapshot) => {
+            budgetItems = [];
+            snapshot.forEach((doc) => {
+                budgetItems.push({ id: doc.id, ...doc.data() });
+            });
+            renderBudgetView();
+        }, (err) => console.error("Budget items fetch failed", err));
+
+        // 5. Admin Deadlines collection
+        onSnapshot(getCollectionRef('admin_deadlines'), (snapshot) => {
+            adminDeadlines = [];
+            snapshot.forEach((doc) => {
+                adminDeadlines.push({ id: doc.id, ...doc.data() });
+            });
+            renderAdminDeadlines();
+            renderSidebarDdays();
+        }, (err) => console.error("Admin deadlines fetch failed", err));
+
+        // 6. Global config (for weather and custom allocated budgets)
+        const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'global');
+        onSnapshot(configDocRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                if (data.weatherAlertText) {
+                    weatherAlertText = data.weatherAlertText;
+                    document.getElementById("weatherAlertText").innerText = weatherAlertText;
+                    // Change status light color if warning detected
+                    const dot = document.getElementById("weatherStatusDot");
+                    if (weatherAlertText.includes("경보") || weatherAlertText.includes("주의보") || weatherAlertText.includes("악천후")) {
+                        dot.className = "inline-flex h-2 w-2 rounded-full bg-red-500 animate-ping";
+                    } else {
+                        dot.className = "inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse";
+                    }
+                }
+                if (data.unitAllocBudget) {
+                    unitAllocBudget = { ...unitAllocBudget, ...data.unitAllocBudget };
+                    renderBudgetView();
+                }
+            } else {
+                // Set default config
+                setDoc(configDocRef, { weatherAlertText, unitAllocBudget }, { merge: true });
+            }
+        });
+    }
+
+    // Main rendering manager
+    window.renderAll = function() {
+        updateCounts();
+        renderMonthlyCalendar();
+        renderWeeklyCalendar();
+        renderDailyTimeline();
+        renderChecklist();
+        renderIncidents();
+        renderEducationList();
+        renderAdminDeadlines();
+        renderSidebarDdays();
+        renderBudgetView();
+        updatePeriodLabels();
+    };
+
+    function updateCounts() {
+        // Simple client side filters based on current month/year
+        const formatMonth = (currentMonth + 1).toString().padStart(2, '0');
+        const startOfMonth = `${currentYear}-${formatMonth}-01`;
+        const endOfMonth = `${currentYear}-${formatMonth}-31`;
+
+        const filteredEvents = events.filter(e => {
+            if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+            return e.date >= startOfMonth && e.date <= endOfMonth;
+        });
+
+        document.getElementById("monthly-count").innerText = filteredEvents.length;
+
+        // Weekly (7 days count from selected day)
+        const d = new Date(selectedDateStr);
+        const dayOfWeek = d.getDay(); // Sun = 0
+        const startDiff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Monday start
+        const startOfOfWeek = new Date(d);
+        startOfOfWeek.setDate(d.getDate() + startDiff);
+        
+        const weekDates = [];
+        for (let i = 0; i < 5; i++) { // Monday to Friday
+            const target = new Date(startOfOfWeek);
+            target.setDate(startOfOfWeek.getDate() + i);
+            weekDates.push(target.toISOString().split('T')[0]);
+        }
+
+        const weeklyEvents = events.filter(e => {
+            if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+            return weekDates.includes(e.date);
+        });
+        document.getElementById("weekly-count").innerText = weeklyEvents.length;
+
+        // Daily Count
+        const dailyEvents = events.filter(e => {
+            if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+            return e.date === selectedDateStr;
+        });
+        document.getElementById("daily-count").innerText = dailyEvents.length;
+    }
+
+    function updatePeriodLabels() {
+        document.getElementById("currentPeriodLabel").innerText = `${currentYear}년 ${currentMonth + 1}월`;
+        document.getElementById("currentDateDisplay").innerText = `오늘 날짜: 2026년 6월 8일 (월)`;
+        document.getElementById("dailyDateTitle").innerText = `${selectedDateStr} 시간별 일정`;
+    }
+
+    // 1. MONTHLY VIEW CALENDAR
+    function renderMonthlyCalendar() {
+        const grid = document.getElementById("calendarDaysGrid");
+        grid.innerHTML = "";
+
+        // First day of currentMonth
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const startingDayOfWeek = firstDay.getDay(); // 0 is Sunday
+        const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        // Prev month padding
+        const prevMonthTotalDays = new Date(currentYear, currentMonth, 0).getDate();
+        for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+            const dayNum = prevMonthTotalDays - i;
+            const container = document.createElement("div");
+            container.className = "bg-slate-50/40 border border-slate-100 p-2 min-h-[90px] rounded-lg text-slate-300 text-xs font-semibold cursor-not-allowed";
+            container.innerText = dayNum;
+            grid.appendChild(container);
+        }
+
+        // Current Month Days
+        for (let day = 1; day <= totalDays; day++) {
+            const formatDay = day.toString().padStart(2, '0');
+            const formatMonth = (currentMonth + 1).toString().padStart(2, '0');
+            const dateStr = `${currentYear}-${formatMonth}-${formatDay}`;
+            const isToday = dateStr === "2026-06-08";
+            const isSelected = dateStr === selectedDateStr;
+
+            // Day of week check
+            const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+            let textColor = "text-slate-700";
+            if (dayOfWeek === 0) textColor = "text-red-500";
+            if (dayOfWeek === 6) textColor = "text-blue-500";
+
+            // Filter events for this day
+            const dayEvents = events.filter(e => {
+                if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+                return e.date === dateStr;
+            });
+
+            const dayDiv = document.createElement("div");
+            dayDiv.onclick = () => {
+                selectedDateStr = dateStr;
+                renderAll();
+            };
+
+            // Double click to add event
+            dayDiv.ondblclick = () => {
+                openAddModal(null, dateStr);
+            };
+
+            // Custom border styles
+            let borderClasses = "border border-slate-200";
+            if (isToday) borderClasses = "border-2 border-indigo-600 bg-indigo-50/30";
+            else if (isSelected) borderClasses = "border-2 border-slate-700 bg-slate-100/50";
+
+            dayDiv.className = `bg-white p-2 min-h-[90px] rounded-xl flex flex-col gap-1 cursor-pointer transition-all hover:shadow-md ${borderClasses}`;
+
+            // Header of day cell
+            const header = document.createElement("div");
+            header.className = "flex justify-between items-center";
+            const numSpan = document.createElement("span");
+            numSpan.className = `text-xs font-bold ${textColor}`;
+            numSpan.innerText = day;
+            header.appendChild(numSpan);
+
+            if (isToday) {
+                const todayBadge = document.createElement("span");
+                todayBadge.className = "text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold uppercase";
+                todayBadge.innerText = "오늘";
+                header.appendChild(todayBadge);
+            }
+            dayDiv.appendChild(header);
+
+            // Badges layout inside calendar cells
+            const badgesContainer = document.createElement("div");
+            badgesContainer.className = "flex flex-col gap-1 mt-1 overflow-y-auto max-h-[60px]";
+            
+            dayEvents.slice(0, 3).forEach(ev => {
+                const badge = document.createElement("div");
+                let colorClass = "bg-slate-100 text-slate-800 border-slate-200";
+                if (ev.unit === "복지시설도우미") colorClass = "bg-blue-50 text-blue-800 border-blue-200";
+                else if (ev.unit === "청결케어서비스") colorClass = "bg-emerald-50 text-emerald-800 border-emerald-200";
+                else if (ev.unit === "손길나눔공방") colorClass = "bg-orange-50 text-orange-800 border-orange-200";
+                else if (ev.unit === "공통행정") colorClass = "bg-purple-50 text-purple-800 border-purple-200";
+                else if (ev.unit === "개인교육") colorClass = "bg-rose-50 text-rose-800 border-rose-200";
+
+                badge.className = `text-[9px] px-1.5 py-0.5 rounded border truncate font-medium ${colorClass}`;
+                badge.innerText = `[${ev.start}] ${ev.title}`;
+                badge.title = ev.title;
+                badge.onclick = (event) => {
+                    event.stopPropagation(); // prevent calendar click
+                    openEditModal(ev);
+                };
+                badgesContainer.appendChild(badge);
+            });
+
+            // If more than 3 events
+            if (dayEvents.length > 3) {
+                const moreLabel = document.createElement("span");
+                moreLabel.className = "text-[8px] text-slate-400 font-bold self-end";
+                moreLabel.innerText = `+${dayEvents.length - 3}건 더`;
+                badgesContainer.appendChild(moreLabel);
+            }
+
+            dayDiv.appendChild(badgesContainer);
+            grid.appendChild(dayDiv);
+        }
+    }
+
+    // 2. WEEKLY VIEW (Mon-Fri Layout)
+    function renderWeeklyCalendar() {
+        const grid = document.getElementById("weeklyDaysGrid");
+        grid.innerHTML = "";
+
+        const currentSelDate = new Date(selectedDateStr);
+        const dayOfWeek = currentSelDate.getDay(); // Sun = 0
+        const startDiff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Mon Start
+        const startOfWeek = new Date(currentSelDate);
+        startOfWeek.setDate(currentSelDate.getDate() + startDiff);
+
+        // Render Mon-Fri Column Cards
+        const weekdays = ["월", "화", "수", "목", "금"];
+        for (let i = 0; i < 5; i++) {
+            const currentDayDate = new Date(startOfWeek);
+            currentDayDate.setDate(startOfWeek.getDate() + i);
+            const dateStr = currentDayDate.toISOString().split('T')[0];
+
+            const column = document.createElement("div");
+            const isSelected = dateStr === selectedDateStr;
+            const isToday = dateStr === "2026-06-08";
+
+            let borderClasses = "border-slate-200";
+            if (isToday) borderClasses = "border-2 border-indigo-600 bg-indigo-50/10";
+            else if (isSelected) borderClasses = "border-2 border-slate-700 bg-slate-50/40";
+
+            column.className = `bg-white p-4 rounded-2xl border ${borderClasses} flex flex-col gap-4 flex-1 min-h-[400px] shadow-sm`;
+
+            // Column Header
+            const header = document.createElement("div");
+            header.className = "flex justify-between items-center border-b border-slate-100 pb-2";
+            header.innerHTML = `
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">${weekdays[i]}요일</span>
+                    <h4 class="text-base font-extrabold text-slate-800">${currentDayDate.getDate()}일</h4>
+                </div>
+            `;
+            if (isToday) {
+                header.innerHTML += `<span class="bg-indigo-600 text-white text-[9px] px-2 py-0.5 rounded font-bold">오늘</span>`;
+            } else if (isSelected) {
+                header.innerHTML += `<span class="bg-slate-700 text-white text-[9px] px-2 py-0.5 rounded font-bold">선택</span>`;
+            }
+            column.appendChild(header);
+
+            // Button to quick add in weekly day
+            const addBtn = document.createElement("button");
+            addBtn.onclick = () => openAddModal(null, dateStr);
+            addBtn.className = "w-full py-1 text-center border border-dashed border-slate-200 hover:border-indigo-400 text-slate-400 hover:text-indigo-600 text-xs rounded-xl font-medium transition-all";
+            addBtn.innerHTML = `<i class="fa-solid fa-plus mr-1"></i> 일정 추가`;
+            column.appendChild(addBtn);
+
+            // Event List for this week day
+            const eventList = document.createElement("div");
+            eventList.className = "flex flex-col gap-2.5 overflow-y-auto flex-1 max-h-[400px]";
+
+            const dayEvents = events.filter(e => {
+                if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+                return e.date === dateStr;
+            }).sort((a, b) => a.start.localeCompare(b.start));
+
+            if (dayEvents.length === 0) {
+                eventList.innerHTML = `<div class="text-slate-300 italic text-center py-8 text-xs">일정이 없습니다.</div>`;
+            } else {
+                dayEvents.forEach(ev => {
+                    const card = document.createElement("div");
+                    let unitBg = "bg-slate-50 border-slate-200 text-slate-700";
+                    let unitDot = "bg-slate-400";
+                    if (ev.unit === "복지시설도우미") { unitBg = "bg-blue-50/60 border-blue-100 text-blue-950"; unitDot = "bg-blue-500"; }
+                    else if (ev.unit === "청결케어서비스") { unitBg = "bg-emerald-50/60 border-emerald-100 text-emerald-950"; unitDot = "bg-emerald-500"; }
+                    else if (ev.unit === "손길나눔공방") { unitBg = "bg-orange-50/60 border-orange-100 text-orange-950"; unitDot = "bg-orange-500"; }
+                    else if (ev.unit === "공통행정") { unitBg = "bg-purple-50/60 border-purple-100 text-purple-950"; unitDot = "bg-purple-500"; }
+                    else if (ev.unit === "개인교육") { unitBg = "bg-rose-50/60 border-rose-100 text-rose-950"; unitDot = "bg-rose-500"; }
+
+                    card.className = `p-3 rounded-xl border ${unitBg} cursor-pointer hover:shadow-md transition-all flex flex-col gap-1.5`;
+                    card.onclick = () => openEditModal(ev);
+                    card.innerHTML = `
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full ${unitDot}"></span>
+                            <span class="text-[10px] font-bold opacity-75">${ev.unit}</span>
+                        </div>
+                        <h5 class="text-xs font-bold truncate">${ev.title}</h5>
+                        <div class="flex justify-between items-center text-[9px] font-semibold opacity-80">
+                            <span><i class="fa-regular fa-clock mr-1"></i> ${ev.start}${ev.end ? ' ~ ' + ev.end : ''}</span>
+                            ${ev.location ? `<span class="truncate max-w-[100px]"><i class="fa-solid fa-location-dot mr-1"></i> ${ev.location}</span>` : ''}
+                        </div>
+                    `;
+                    eventList.appendChild(card);
+                });
+            }
+
+            column.appendChild(eventList);
+            grid.appendChild(column);
+        }
+    }
+
+    // 3. DAILY VIEW & TIMELINE
+    function renderDailyTimeline() {
+        const container = document.getElementById("dailyTimeline");
+        container.innerHTML = "";
+
+        const dayEvents = events.filter(e => {
+            if (selectedUnitFilter && e.unit !== selectedUnitFilter) return false;
+            return e.date === selectedDateStr;
+        }).sort((a, b) => a.start.localeCompare(b.start));
+
+        document.getElementById("dailyTotalCount").innerText = `일정 ${dayEvents.length}건`;
+
+        if (dayEvents.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-16">
+                    <div class="bg-indigo-50 text-indigo-400 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-calendar-xmark text-lg"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500">지정된 날짜에 수립된 동선 일정이 없습니다.</p>
+                    <p class="text-xs text-slate-400 mt-1">상단의 '새 일정 등록하기'를 통해 어르신 점검 및 관리 업무를 기록해 보세요.</p>
+                </div>
+            `;
+            return;
+        }
+
+        dayEvents.forEach(ev => {
+            const block = document.createElement("div");
+            let borderAccent = "border-l-slate-400";
+            let tagBg = "bg-slate-100 text-slate-600";
+            if (ev.unit === "복지시설도우미") { borderAccent = "border-l-blue-500"; tagBg = "bg-blue-100 text-blue-800"; }
+            else if (ev.unit === "청결케어서비스") { borderAccent = "border-l-emerald-500"; tagBg = "bg-emerald-100 text-emerald-800"; }
+            else if (ev.unit === "손길나눔공방") { borderAccent = "border-l-orange-500"; tagBg = "bg-orange-100 text-orange-800"; }
+            else if (ev.unit === "공통행정") { borderAccent = "border-l-purple-500"; tagBg = "bg-purple-100 text-purple-800"; }
+            else if (ev.unit === "개인교육") { borderAccent = "border-l-rose-500"; tagBg = "bg-rose-100 text-rose-800"; }
+
+            block.className = `flex gap-4 items-start p-4 rounded-xl border border-slate-100 bg-white shadow-sm border-l-4 ${borderAccent} hover:shadow-md transition-all cursor-pointer`;
+            block.onclick = () => openEditModal(ev);
+
+            block.innerHTML = `
+                <div class="shrink-0 text-right w-16">
+                    <span class="block text-sm font-extrabold text-slate-800">${ev.start}</span>
+                    <span class="text-[10px] text-slate-400 font-medium">${ev.end ? ev.end : '계획'}</span>
+                </div>
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${tagBg}">${ev.unit}</span>
+                        <span class="text-[10px] bg-slate-50 text-slate-500 border border-slate-100 px-2 py-0.5 rounded-full font-semibold"><i class="fa-solid fa-tag mr-1"></i>${translateEventType(ev.type)}</span>
+                    </div>
+                    <h5 class="font-bold text-slate-800 text-sm">${ev.title}</h5>
+                    ${ev.location || ev.target || ev.description ? `
+                        <div class="flex flex-col gap-1 mt-2 text-xs text-slate-500 font-medium border-t border-slate-50 pt-2">
+                            ${ev.location ? `<span><i class="fa-solid fa-map-location-dot text-indigo-500 mr-1.5 w-3.5"></i><b>활동처:</b> ${ev.location}</span>` : ''}
+                            ${ev.target ? `<span><i class="fa-solid fa-users text-indigo-500 mr-1.5 w-3.5"></i><b>참여대상:</b> ${ev.target}</span>` : ''}
+                            ${ev.description ? `<span><i class="fa-solid fa-align-left text-slate-400 mr-1.5 w-3.5"></i>${ev.description}</span>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            container.appendChild(block);
+        });
+    }
+
+    function translateEventType(type) {
+        switch (type) {
+            case 'work': return '운영/점검';
+            case 'admin': return '행정업무';
+            case 'edu_personal': return '개인교육';
+            case 'edu_business': return '참여자교육';
+            case 'meeting': return '회의/간담회';
+            default: return '일반';
+        }
+    }
+
+    // Daily Checklist System
+    function renderChecklist() {
+        const ul = document.getElementById("dailyChecklist");
+        ul.innerHTML = "";
+
+        const dayChecklist = checklist.filter(item => item.date === selectedDateStr);
+
+        if (dayChecklist.length === 0) {
+            ul.innerHTML = `
+                <div class="text-center py-6 text-slate-400 italic text-xs">
+                    오늘 수립된 체크리스트 작업이 없습니다.
+                </div>
+            `;
+            return;
+        }
+
+        dayChecklist.forEach(item => {
+            const li = document.createElement("li");
+            li.className = "flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 transition-colors border border-slate-100 bg-slate-50/30";
+            
+            const left = document.createElement("div");
+            left.className = "flex items-center gap-2 flex-1 cursor-pointer";
+            left.onclick = () => toggleChecklistItem(item);
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = item.done;
+            checkbox.className = "rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4";
+            checkbox.onchange = (e) => {
+                e.stopPropagation();
+                toggleChecklistItem(item);
+            };
+
+            const textSpan = document.createElement("span");
+            textSpan.className = `text-xs font-semibold ${item.done ? 'line-through text-slate-400' : 'text-slate-700'}`;
+            textSpan.innerText = item.text;
+
+            left.appendChild(checkbox);
+            left.appendChild(textSpan);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.onclick = () => deleteChecklistItem(item.id);
+            deleteBtn.className = "text-slate-400 hover:text-red-600 text-xs p-1 transition-colors";
+            deleteBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i>`;
+
+            li.appendChild(left);
+            li.appendChild(deleteBtn);
+            ul.appendChild(li);
+        });
+    }
+
+    window.addChecklistItem = async function() {
+        const text = prompt("새로운 연계 체크리스트 작업을 입력해 주세요:");
+        if (!text || !text.trim()) return;
+
+        try {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'checklist'), {
+                date: selectedDateStr,
+                text: text.trim(),
+                done: false
+            });
+        } catch (e) {
+            console.error("Checklist item creation failed", e);
+        }
+    };
+
+    window.toggleChecklistItem = async function(item) {
+        try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'checklist', item.id);
+            await updateDoc(docRef, { done: !item.done });
+        } catch (e) {
+            console.error("Checklist state switch failed", e);
+        }
+    };
+
+    window.deleteChecklistItem = async function(id) {
+        try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'checklist', id));
+        } catch (e) {
+            console.error("Checklist delete failed", e);
+        }
+    };
+
+    // Emergency Incidents Management
+    function renderIncidents() {
+        const container = document.getElementById("incidentLogContainer");
+        container.innerHTML = "";
+
+        const list = incidents.sort((a, b) => b.date.localeCompare(a.date));
+
+        if (list.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-6 text-slate-400 italic text-xs">
+                    최근 보고된 비상상황 또는 특이사항 기록이 없습니다.
+                </div>
+            `;
+            return;
+        }
+
+        list.slice(0, 4).forEach(inc => {
+            const item = document.createElement("div");
+            item.className = "p-3 bg-red-50/50 rounded-xl border border-red-100 flex flex-col gap-1.5 relative";
+            item.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] font-extrabold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">${inc.type}</span>
+                    <span class="text-[10px] text-slate-400 font-bold">${inc.date}</span>
+                </div>
+                <p class="text-xs text-slate-700 font-medium leading-relaxed">${inc.text}</p>
+                <div class="flex justify-between items-center text-[10px] text-slate-400 font-bold mt-1 border-t border-red-100/50 pt-1">
+                    <span>${inc.unit}</span>
+                    <button onclick="deleteIncident('${inc.id}')" class="text-red-500 hover:underline">삭제</button>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    window.openIncidentModal = function() {
+        document.getElementById("incident-date").value = selectedDateStr;
+        document.getElementById("incident-text").value = "";
+        
+        const modal = document.getElementById("incidentModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.closeIncidentModal = function() {
+        const modal = document.getElementById("incidentModal");
+        modal.classList.add("opacity-0");
+        modal.querySelector("div").classList.add("scale-95");
+        setTimeout(() => modal.classList.add("hidden"), 200);
+    };
+
+    window.saveIncident = async function(e) {
+        e.preventDefault();
+        const unit = document.getElementById("incident-unit").value;
+        const type = document.getElementById("incident-type").value;
+        const date = document.getElementById("incident-date").value;
+        const text = document.getElementById("incident-text").value;
+
+        try {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'incidents'), {
+                unit, type, date, text
+            });
+            closeIncidentModal();
+        } catch (err) {
+            console.error("Failed to save incident", err);
+        }
+    };
+
+    window.deleteIncident = async function(id) {
+        if (!confirm("해당 사건/특이사항 기록을 대장에서 완전히 삭제하시겠습니까?")) return;
+        try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'incidents', id));
+        } catch (err) {
+            console.error("Failed to delete incident", err);
+        }
+    };
+
+    // 4. EDUCATION & ADMINISTRATIVE SECTIONS
+    function renderEducationList() {
+        const container = document.getElementById("educationListContainer");
+        container.innerHTML = "";
+
+        // Filter events containing type 'edu_business' or 'edu_personal' depending on the subtab
+        const targetType = activeEduTab === 'business' ? 'edu_business' : 'edu_personal';
+        const eduEvents = events.filter(e => e.type === targetType).sort((a,b) => b.date.localeCompare(a.date));
+
+        if (eduEvents.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-12 text-slate-400 italic text-xs">
+                    등록된 교육 일정이 존재하지 않습니다. 우측 상단의 '교육 일정 등록'을 사용하여 교육 결과 보고 기록을 보존하세요.
+                </div>
+            `;
+            return;
+        }
+
+        eduEvents.forEach(edu => {
+            const targetVal = parseInt(edu.targetCount) || 0;
+            const completedVal = parseInt(edu.completedCount) || 0;
+            const percentage = targetVal > 0 ? Math.round((completedVal / targetVal) * 100) : 0;
+
+            const card = document.createElement("div");
+            card.className = "p-4 border border-slate-100 bg-white rounded-xl shadow-sm flex flex-col gap-3 relative hover:shadow-md transition-all";
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] bg-rose-50 text-rose-700 border border-rose-100 px-2 py-0.5 rounded font-bold uppercase">${edu.unit}</span>
+                        <h5 class="text-sm font-bold text-slate-800 mt-1 cursor-pointer hover:text-rose-600 transition-colors" onclick="openEditModal(${JSON.stringify(edu).replace(/"/g, '&quot;')})">${edu.title}</h5>
+                    </div>
+                    <span class="text-xs text-slate-400 font-bold">${edu.date}</span>
+                </div>
+                
+                ${targetVal > 0 ? `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[10px] font-bold text-slate-500">
+                            <span>교육 이수 비율: ${completedVal}명 / ${targetVal}명 목표</span>
+                            <span class="text-rose-600">${percentage}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5">
+                            <div class="bg-rose-500 h-1.5 rounded-full transition-all" style="width: ${Math.min(percentage, 100)}%"></div>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="text-[10px] text-slate-400 italic">부가 이수율 정보가 지정되지 않았습니다.</div>
+                `}
+                
+                <div class="flex justify-between items-center text-[10px] text-slate-400 font-semibold border-t border-slate-50 pt-2">
+                    <span><i class="fa-solid fa-location-dot mr-1"></i> 장소: ${edu.location || '복지관 내'}</span>
+                    <button onclick="openEditModal(${JSON.stringify(edu).replace(/"/g, '&quot;')})" class="text-rose-600 font-bold hover:underline">상세 및 편집</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // Common Annual Administration Deadlines
+    function renderAdminDeadlines() {
+        const container = document.getElementById("adminDeadlinesList");
+        container.innerHTML = "";
+
+        if (adminDeadlines.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-8 text-slate-400 italic text-xs">
+                    등록된 연간 마감 행정 과업이 없습니다.
+                </div>
+            `;
+            return;
+        }
+
+        const sorted = adminDeadlines.sort((a, b) => a.date.localeCompare(b.date));
+
+        sorted.forEach(dl => {
+            const today = new Date("2026-06-08");
+            const target = new Date(dl.date);
+            const diffTime = target - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            let ddayBadge = "";
+            let ddayBg = "bg-slate-100 text-slate-700";
+
+            if (diffDays === 0) {
+                ddayBadge = "D-Day";
+                ddayBg = "bg-red-500 text-white animate-bounce";
+            } else if (diffDays > 0) {
+                ddayBadge = `D-${diffDays}`;
+                ddayBg = diffDays <= 7 ? "bg-orange-500 text-white" : "bg-indigo-600 text-white";
+            } else {
+                ddayBadge = `완료/경과`;
+                ddayBg = "bg-slate-200 text-slate-500";
+            }
+
+            let priorityTag = "";
+            if (dl.priority === "high") priorityTag = `<span class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded font-extrabold">긴급</span>`;
+            else if (dl.priority === "normal") priorityTag = `<span class="text-[9px] bg-purple-50 text-purple-600 border border-purple-200 px-2 py-0.5 rounded font-extrabold">보통</span>`;
+
+            const item = document.createElement("div");
+            item.className = "flex justify-between items-center p-3 border border-slate-100 bg-slate-50/40 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer select-none";
+            item.ondblclick = () => openEditAdminDeadlineModal(dl);
+            item.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-bold px-2 py-1 rounded-lg ${ddayBg}">${ddayBadge}</span>
+                    <div>
+                        <h6 class="text-xs font-extrabold text-slate-700">${dl.title}</h6>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-[10px] text-slate-400 font-bold"><i class="fa-regular fa-calendar-check mr-1"></i>기한: ${dl.date}</span>
+                            ${priorityTag}
+                        </div>
+                    </div>
+                </div>
+                <button onclick="openEditAdminDeadlineModal(${JSON.stringify(dl).replace(/"/g, '&quot;')})" class="text-slate-400 hover:text-indigo-600 p-1.5"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    // Sidebar D-day injection
+    function renderSidebarDdays() {
+        const container = document.getElementById("sidebar-dday-list");
+        container.innerHTML = "";
+
+        const upcoming = adminDeadlines.filter(dl => {
+            const diff = new Date(dl.date) - new Date("2026-06-08");
+            return diff >= 0;
+        }).sort((a,b) => a.date.localeCompare(b.date)).slice(0, 2);
+
+        if (upcoming.length === 0) {
+            container.innerHTML = `<span class="text-[10px] text-slate-400 italic block text-center">진행 중인 행정마감이 없습니다.</span>`;
+            return;
+        }
+
+        upcoming.forEach(dl => {
+            const diffDays = Math.ceil((new Date(dl.date) - new Date("2026-06-08")) / (1000 * 60 * 60 * 24));
+            const ddayLabel = diffDays === 0 ? "D-Day" : `D-${diffDays}`;
+
+            const item = document.createElement("div");
+            item.className = "flex justify-between items-center border-b border-indigo-100/50 pb-1.5 last:border-none last:pb-0";
+            item.innerHTML = `
+                <span class="truncate font-medium pr-2 block max-w-[120px]">${dl.title}</span>
+                <span class="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black">${ddayLabel}</span>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    // 5. BUDGET VIEW CONTROLS & MANAGEMENT
+    function renderBudgetView() {
+        document.getElementById("unit-budget-title").innerText = `[${activeBudgetTab}] 사업단 품목별 상세 예산`;
+
+        // Direct values
+        const totalAllocated = unitAllocBudget[activeBudgetTab] || 0;
+        document.getElementById("unit-budget-sum").innerText = `₩${totalAllocated.toLocaleString()}`;
+
+        // Aggregate used total
+        const activeItems = budgetItems.filter(item => item.unit === activeBudgetTab);
+        const totalUsed = activeItems.reduce((acc, curr) => acc + (parseInt(curr.used) || 0), 0);
+        document.getElementById("unit-used-sum").innerText = `₩${totalUsed.toLocaleString()}`;
+
+        const remaining = totalAllocated - totalUsed;
+        const remainDisplay = document.getElementById("unit-remaining-sum");
+        remainDisplay.innerText = `₩${remaining.toLocaleString()}`;
+        if (remaining < 0) {
+            remainDisplay.className = "text-lg font-bold text-red-600";
+        } else {
+            remainDisplay.className = "text-lg font-bold text-emerald-600";
+        }
+
+        // Percentage tracking
+        const ratio = totalAllocated > 0 ? Math.round((totalUsed / totalAllocated) * 100) : 0;
+        document.getElementById("unit-ratio-text").innerText = `${ratio}%`;
+        const bar = document.getElementById("unit-ratio-bar");
+        bar.style.width = `${Math.min(ratio, 100)}%`;
+
+        if (ratio > 100) {
+            bar.className = "bg-red-600 h-2 rounded-full";
+        } else {
+            bar.className = "bg-indigo-600 h-2 rounded-full";
+        }
+
+        // Table injection
+        const tbody = document.getElementById("budgetItemsTableBody");
+        const noData = document.getElementById("budgetNoData");
+        tbody.innerHTML = "";
+
+        if (activeItems.length === 0) {
+            noData.classList.remove("hidden");
+            return;
+        }
+        noData.classList.add("hidden");
+
+        activeItems.forEach(item => {
+            const alloc = parseInt(item.allocated) || 0;
+            const usd = parseInt(item.used) || 0;
+            const diff = alloc - usd;
+            const pct = alloc > 0 ? Math.round((usd / alloc) * 100) : 0;
+
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50/50 transition-colors border-b border-slate-100 last:border-none";
+            tr.innerHTML = `
+                <td class="py-3 px-4 font-bold text-slate-800 text-xs">${item.title}</td>
+                <td class="py-3 px-4 text-right text-slate-600 text-xs font-semibold">₩${alloc.toLocaleString()}</td>
+                <td class="py-3 px-4 text-right text-orange-600 text-xs font-semibold">₩${usd.toLocaleString()}</td>
+                <td class="py-3 px-4 text-right ${diff < 0 ? 'text-red-600 font-extrabold' : 'text-slate-600'} text-xs font-semibold">₩${diff.toLocaleString()}</td>
+                <td class="py-3 px-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-16 bg-slate-100 rounded-full h-1.5 shrink-0">
+                            <div class="h-1.5 rounded-full ${pct > 100 ? 'bg-red-500' : 'bg-indigo-600'}" style="width: ${Math.min(pct, 100)}%"></div>
+                        </div>
+                        <span class="text-[10px] font-bold ${pct > 100 ? 'text-red-500' : 'text-slate-500'}">${pct}%</span>
+                    </div>
+                </td>
+                <td class="py-3 px-4 text-center">
+                    <button onclick='openEditBudgetModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="text-indigo-600 hover:text-indigo-800 text-xs font-bold">수정</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    window.editUnitAllocatedBudget = async function() {
+        const currentAlloc = unitAllocBudget[activeBudgetTab] || 0;
+        const val = prompt(`[${activeBudgetTab}] 사업단의 연간 전체 배정 예산액을 원화 단위로 수정해 주세요 (숫자만 입력):`, currentAlloc);
+        if (val === null) return;
+
+        const parsed = parseInt(val);
+        if (isNaN(parsed) || parsed < 0) {
+            alert("유효한 정수 금액을 입력해야 합니다.");
+            return;
+        }
+
+        unitAllocBudget[activeBudgetTab] = parsed;
+        try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'global'), {
+                unitAllocBudget
+            }, { merge: true });
+        } catch (err) {
+            console.error("Budget allocation save failed", err);
+        }
+    };
+
+    // SWITCH TABS & SUB-TABS INTERFACES
+    window.switchView = function(view) {
+        activeView = view;
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.classList.remove("active", "text-indigo-600", "bg-indigo-50");
+            btn.classList.add("text-slate-600");
+        });
+
+        const activeBtn = document.getElementById(`btn-view-${view}`);
+        if (activeBtn) {
+            activeBtn.classList.add("active", "text-indigo-600", "bg-indigo-50");
+            activeBtn.classList.remove("text-slate-600");
+        }
+
+        // Hide all views, display targeted
+        document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+        document.getElementById(`view-section-${view}`).classList.remove("hidden");
+
+        renderAll();
+    };
+
+    window.switchEduTab = function(tab) {
+        activeEduTab = tab;
+        document.getElementById("edu-tab-business").className = tab === 'business' 
+            ? "flex-1 py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all text-center" 
+            : "flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all text-center";
+
+        document.getElementById("edu-tab-personal").className = tab === 'personal' 
+            ? "flex-1 py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all text-center" 
+            : "flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all text-center";
+
+        renderEducationList();
+    };
+
+    window.switchBudgetTab = function(unit) {
+        activeBudgetTab = unit;
+        document.querySelectorAll(".budget-tab-btn").forEach(btn => {
+            btn.className = "budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all";
+        });
+
+        const activeBtn = document.getElementById(`budget-tab-${unit}`);
+        if (activeBtn) {
+            activeBtn.className = "budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all";
+        }
+        renderBudgetView();
+    };
+
+    // PERIOD AND CALENDAR DATE CONTROLS
+    window.changePeriod = function(direction) {
+        currentMonth += direction;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        } else if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        // Sync selected date with new month structure
+        const formatMonth = (currentMonth + 1).toString().padStart(2, '0');
+        selectedDateStr = `${currentYear}-${formatMonth}-08`;
+        renderAll();
+    };
+
+    window.setToday = function() {
+        currentYear = 2026;
+        currentMonth = 5; // June
+        selectedDateStr = "2026-06-08";
+        renderAll();
+    };
+
+    // UNIT FILTER LOGIC
+    window.setUnitFilter = function(unit) {
+        selectedUnitFilter = unit;
+        
+        document.querySelectorAll(".unit-filter-btn").forEach(btn => {
+            btn.classList.remove("border-indigo-500", "bg-indigo-50/50", "text-indigo-900");
+            btn.classList.add("border-slate-100", "bg-white", "text-slate-700");
+        });
+
+        const activeBtn = document.getElementById(`filter-btn-${unit}`);
+        if (activeBtn) {
+            activeBtn.classList.remove("border-slate-100", "bg-white", "text-slate-700");
+            activeBtn.classList.add("border-indigo-500", "bg-indigo-50/50", "text-indigo-900");
+        }
+
+        document.getElementById("filterStatusText").innerText = `필터: ${unit}`;
+        document.getElementById("clearFilterBtn").classList.remove("hidden");
+
+        renderAll();
+    };
+
+    window.resetUnitFilter = function() {
+        selectedUnitFilter = null;
+        document.querySelectorAll(".unit-filter-btn").forEach(btn => {
+            btn.classList.remove("border-indigo-500", "bg-indigo-50/50", "text-indigo-900");
+            btn.classList.add("border-slate-100", "bg-white", "text-slate-700");
+        });
+
+        document.getElementById("filterStatusText").innerText = "필터: 모든 사업단";
+        document.getElementById("clearFilterBtn").classList.add("hidden");
+
+        renderAll();
+    };
+
+    // WEATHER WIDGET MODAL / INLINE EDIT
+    window.editWeatherAlert = async function() {
+        const text = prompt("새로운 정읍시 실시간 일자리 기상/안전 알림 문구를 입력하세요:", weatherAlertText);
+        if (text === null) return;
+
+        try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'global'), {
+                weatherAlertText: text.trim()
+            }, { merge: true });
+        } catch (err) {
+            console.error("Failed to update global weather", err);
+        }
+    };
+
+    // SCHEDULE FORM WORKFLOW
+    window.openAddModal = function(forcedType = null, defaultDate = null) {
+        document.getElementById("scheduleForm").reset();
+        document.getElementById("event-id").value = "";
+        
+        // Assign defaults
+        document.getElementById("event-date").value = defaultDate || selectedDateStr;
+        document.getElementById("event-start").value = "09:00";
+        document.getElementById("event-end").value = "12:00";
+        
+        if (forcedType) {
+            document.getElementById("event-type").value = forcedType;
+        }
+
+        if (selectedUnitFilter) {
+            document.getElementById("event-unit").value = selectedUnitFilter;
+        }
+
+        document.getElementById("modalTitle").querySelector("span").innerText = "새 일정 등록";
+        document.getElementById("btn-delete-schedule").classList.add("hidden");
+
+        toggleEduDetailsVisibility();
+
+        const modal = document.getElementById("scheduleModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.openEditModal = function(ev) {
+        document.getElementById("scheduleForm").reset();
+        document.getElementById("event-id").value = ev.id;
+        
+        document.getElementById("event-unit").value = ev.unit;
+        document.getElementById("event-type").value = ev.type;
+        document.getElementById("event-title").value = ev.title;
+        document.getElementById("event-date").value = ev.date;
+        document.getElementById("event-start").value = ev.start;
+        document.getElementById("event-end").value = ev.end || "";
+        document.getElementById("event-location").value = ev.location || "";
+        document.getElementById("event-target").value = ev.target || "";
+        document.getElementById("event-description").value = ev.description || "";
+
+        if (ev.targetCount) document.getElementById("edu-target-count").value = ev.targetCount;
+        if (ev.completedCount) document.getElementById("edu-completed-count").value = ev.completedCount;
+
+        document.getElementById("modalTitle").querySelector("span").innerText = "일정 편집 및 관리";
+        document.getElementById("btn-delete-schedule").classList.remove("hidden");
+
+        toggleEduDetailsVisibility();
+
+        const modal = document.getElementById("scheduleModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.closeScheduleModal = function() {
+        const modal = document.getElementById("scheduleModal");
+        modal.classList.add("opacity-0");
+        modal.querySelector("div").classList.add("scale-95");
+        setTimeout(() => modal.classList.add("hidden"), 200);
+    };
+
+    window.toggleEduDetailsVisibility = function() {
+        const type = document.getElementById("event-type").value;
+        const eduSection = document.getElementById("edu-details-section");
+        if (type === "edu_business" || type === "edu_personal") {
+            eduSection.classList.remove("hidden");
+        } else {
+            eduSection.classList.add("hidden");
+        }
+    };
+
+    window.saveSchedule = async function(e) {
+        e.preventDefault();
+        const id = document.getElementById("event-id").value;
+        
+        const payload = {
+            unit: document.getElementById("event-unit").value,
+            type: document.getElementById("event-type").value,
+            title: document.getElementById("event-title").value,
+            date: document.getElementById("event-date").value,
+            start: document.getElementById("event-start").value,
+            end: document.getElementById("event-end").value,
+            location: document.getElementById("event-location").value,
+            target: document.getElementById("event-target").value,
+            description: document.getElementById("event-description").value
+        };
+
+        if (payload.type === "edu_business" || payload.type === "edu_personal") {
+            payload.targetCount = parseInt(document.getElementById("edu-target-count").value) || 0;
+            payload.completedCount = parseInt(document.getElementById("edu-completed-count").value) || 0;
+        }
+
+        try {
+            const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'events');
+            if (id) {
+                await updateDoc(doc(collectionRef, id), payload);
+            } else {
+                await addDoc(collectionRef, payload);
+            }
+            closeScheduleModal();
+        } catch (err) {
+            console.error("Save schedule error", err);
+        }
+    };
+
+    window.deleteSchedule = async function() {
+        const id = document.getElementById("event-id").value;
+        if (!id) return;
+        if (!confirm("정말로 이 복지사업 및 관리 일정을 데이터베이스에서 완전히 삭제할까요?")) return;
+
+        try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', id));
+            closeScheduleModal();
+        } catch (err) {
+            console.error("Delete schedule error", err);
+        }
+    };
+
+    // BUDGET MODAL WORKFLOW
+    window.openBudgetModalFromActiveTab = function() {
+        document.getElementById("budgetForm").reset();
+        document.getElementById("budget-id").value = "";
+        document.getElementById("budget-unit").value = activeBudgetTab;
+        
+        document.getElementById("budgetModalTitle").innerText = `[${activeBudgetTab}] 새 예산 품목 추가`;
+        document.getElementById("btn-delete-budget").classList.add("hidden");
+
+        const modal = document.getElementById("budgetModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.openEditBudgetModal = function(item) {
+        document.getElementById("budgetForm").reset();
+        document.getElementById("budget-id").value = item.id;
+        document.getElementById("budget-unit").value = item.unit;
+        document.getElementById("budget-title").value = item.title;
+        document.getElementById("budget-allocated").value = item.allocated;
+        document.getElementById("budget-used").value = item.used;
+
+        document.getElementById("budgetModalTitle").innerText = `품목 예산 수정`;
+        document.getElementById("btn-delete-budget").classList.remove("hidden");
+
+        const modal = document.getElementById("budgetModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.closeBudgetModal = function() {
+        const modal = document.getElementById("budgetModal");
+        modal.classList.add("opacity-0");
+        modal.querySelector("div").classList.add("scale-95");
+        setTimeout(() => modal.classList.add("hidden"), 200);
+    };
+
+    window.saveBudgetItem = async function(e) {
+        e.preventDefault();
+        const id = document.getElementById("budget-id").value;
+        const payload = {
+            unit: document.getElementById("budget-unit").value,
+            title: document.getElementById("budget-title").value,
+            allocated: parseInt(document.getElementById("budget-allocated").value) || 0,
+            used: parseInt(document.getElementById("budget-used").value) || 0
+        };
+
+        try {
+            const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'budget_items');
+            if (id) {
+                await updateDoc(doc(collectionRef, id), payload);
+            } else {
+                await addDoc(collectionRef, payload);
+            }
+            closeBudgetModal();
+        } catch (err) {
+            console.error("Save budget item error", err);
+        }
+    };
+
+    window.deleteBudgetItem = async function() {
+        const id = document.getElementById("budget-id").value;
+        if (!id) return;
+        if (!confirm("해당 예산 품목 및 집행 정보 내역을 완전 삭제 처리할까요?")) return;
+
+        try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'budget_items', id));
+            closeBudgetModal();
+        } catch (err) {
+            console.error("Delete budget item error", err);
+        }
+    };
+
+    // ADMIN DEADLINE MODAL WORKFLOW
+    window.openAdminDeadlineModal = function() {
+        document.getElementById("adminDeadlineForm").reset();
+        document.getElementById("deadline-id").value = "";
+        document.getElementById("deadline-date").value = selectedDateStr;
+        
+        document.getElementById("adminDeadlineModalTitle").innerText = "새 행정일정 과업 등록";
+        document.getElementById("btn-delete-deadline").classList.add("hidden");
+
+        const modal = document.getElementById("adminDeadlineModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.openEditAdminDeadlineModal = function(dl) {
+        document.getElementById("adminDeadlineForm").reset();
+        document.getElementById("deadline-id").value = dl.id;
+        document.getElementById("deadline-title").value = dl.title;
+        document.getElementById("deadline-date").value = dl.date;
+        document.getElementById("deadline-priority").value = dl.priority;
+
+        document.getElementById("adminDeadlineModalTitle").innerText = "행정일정 정보 편집";
+        document.getElementById("btn-delete-deadline").classList.remove("hidden");
+
+        const modal = document.getElementById("adminDeadlineModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    };
+
+    window.closeAdminDeadlineModal = function() {
+        const modal = document.getElementById("adminDeadlineModal");
+        modal.classList.add("opacity-0");
+        modal.querySelector("div").classList.add("scale-95");
+        setTimeout(() => modal.classList.add("hidden"), 200);
+    };
+
+    window.saveAdminDeadline = async function(e) {
+        e.preventDefault();
+        const id = document.getElementById("deadline-id").value;
+        const payload = {
+            title: document.getElementById("deadline-title").value,
+            date: document.getElementById("deadline-date").value,
+            priority: document.getElementById("deadline-priority").value
+        };
+
+        try {
+            const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'admin_deadlines');
+            if (id) {
+                await updateDoc(doc(collectionRef, id), payload);
+            } else {
+                await addDoc(collectionRef, payload);
+            }
+            closeAdminDeadlineModal();
+        } catch (err) {
+            console.error("Save admin deadline error", err);
+        }
+    };
+
+    window.deleteAdminDeadline = async function() {
+        const id = document.getElementById("deadline-id").value;
+        if (!id) return;
+        if (!confirm("해당 법정/행정 일정 과업을 완전히 삭제하시겠습니까?")) return;
+
+        try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_deadlines', id));
+            closeAdminDeadlineModal();
+        } catch (err) {
+            console.error("Delete admin deadline error", err);
+        }
+    };
+
+    // DOM Ready execution fallback
+    window.onload = function() {
+        renderAll();
+    };
+</script>
+</body>
+</html>
