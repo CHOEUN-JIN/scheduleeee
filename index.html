@@ -33,6 +33,15 @@
 </head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
 
+<!-- Top Announcement Banner for Severe Weather Alert -->
+<div id="emergencyBanner" class="bg-rose-600 text-white text-center py-2 px-4 text-xs font-bold transition-all duration-300 hidden flex justify-between items-center z-50">
+    <div class="flex items-center gap-2 mx-auto">
+        <i class="fa-solid fa-triangle-exclamation animate-ping"></i>
+        <span id="emergencyBannerText">[긴급 기상 특보 발령] 실외 활동 전면 중단 및 실내 소양 교육 대체 작동 중</span>
+    </div>
+    <button onclick="dismissEmergencyBanner()" class="text-white hover:text-rose-200"><i class="fa-solid fa-xmark"></i></button>
+</div>
+
 <header class="bg-indigo-900 text-white shadow-md px-6 py-4 flex flex-wrap justify-between items-center gap-4">
     <div class="flex items-center gap-3">
         <div class="bg-white text-indigo-900 p-2 rounded-xl shadow-inner">
@@ -44,11 +53,20 @@
         </div>
     </div>
     <div class="flex items-center gap-4">
-        <!-- Weather / Issue Alert Widget -->
-        <div id="weatherAlert" class="bg-indigo-800/80 px-4 py-1.5 rounded-lg border border-indigo-700 text-xs flex items-center gap-2">
-            <span id="weatherStatusDot" class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-medium text-indigo-100" id="weatherAlertText">오늘의 기상 정보: 양호 (실외 활동 정상 진행)</span>
-            <button onclick="editWeatherAlert()" class="text-indigo-300 hover:text-white ml-2"><i class="fa-solid fa-pen text-[10px]"></i></button>
+        <!-- Weather / Issue Alert Widget with Safety Control Simulation -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <div id="weatherAlert" class="bg-indigo-800/80 px-4 py-1.5 rounded-lg border border-indigo-700 text-xs flex items-center gap-2">
+                <span id="weatherStatusDot" class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium text-indigo-100" id="weatherAlertText">오늘의 기상 정보: 양호 (실외 활동 정상 진행)</span>
+                <button onclick="editWeatherAlert()" class="text-indigo-300 hover:text-white ml-2" title="알림 수동 수정"><i class="fa-solid fa-pen text-[10px]"></i></button>
+            </div>
+            <!-- Alert Modifiers (Simulating weather changes) -->
+            <select id="weatherSimulator" onchange="triggerWeatherSimulation(this.value)" class="bg-indigo-800 text-indigo-100 border border-indigo-700 text-[10px] rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-white">
+                <option value="normal">☀️ 기상 정상</option>
+                <option value="heatwave">🔥 폭염경보 발령</option>
+                <option value="dust">😷 미세먼지 매우나쁨</option>
+                <option value="cold">❄️ 한파주의보 발령</option>
+            </select>
         </div>
         <div class="text-right text-xs text-indigo-100 hidden md:block">
             <span class="font-semibold block" id="currentDateDisplay">오늘 날짜 표시 중...</span>
@@ -150,7 +168,17 @@
                 <button onclick="changePeriod(1)" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-all"><i class="fa-solid fa-chevron-right"></i></button>
                 <button onclick="setToday()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all">오늘로 이동</button>
             </div>
-            <div class="flex items-center gap-2">
+            
+            <div class="flex items-center gap-3">
+                <!-- Administrative Export Actions -->
+                <button onclick="exportCurrentViewToCSV()" class="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm" title="현재 데이터 파일 저장">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                    <span>엑셀(CSV) 저장</span>
+                </button>
+                <button onclick="window.print()" class="px-3 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all shadow-sm" title="행정 서류 인쇄">
+                    <i class="fa-solid fa-print"></i>
+                    <span>서식 인쇄</span>
+                </button>
                 <span class="text-xs text-indigo-900 bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-full font-semibold" id="filterStatusText">필터: 모든 사업단</span>
                 <button onclick="resetUnitFilter()" id="clearFilterBtn" class="hidden text-xs text-red-500 hover:underline ml-2">필터 해제</button>
             </div>
@@ -233,7 +261,10 @@
                             <i class="fa-solid fa-kit-medical"></i>
                             <span>긴급 및 특이사항 대장</span>
                         </h4>
-                        <button onclick="openIncidentModal()" class="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-1 rounded-lg text-xs font-semibold transition-all"><i class="fa-solid fa-plus mr-1"></i>기록</button>
+                        <div class="flex gap-1">
+                            <button onclick="openIncidentGuide()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded-lg text-[11px] font-bold transition-all"><i class="fa-solid fa-circle-question mr-1"></i>비상 가이드</button>
+                            <button onclick="openIncidentModal()" class="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-1 rounded-lg text-xs font-semibold transition-all"><i class="fa-solid fa-plus mr-1"></i>기록</button>
+                        </div>
                     </div>
                     <div class="space-y-3" id="incidentLogContainer">
                         <!-- Incident entries injected here -->
@@ -252,7 +283,7 @@
                             <i class="fa-solid fa-graduation-cap"></i>
                             <span>일자리 교육 현황 관리</span>
                         </h4>
-                        <button onclick="openAddModal(activeEduTab === 'business' ? 'edu_business' : 'edu_personal')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs px-2.5 py-1 rounded-lg font-semibold">
+                        <button id="educationRegBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs px-2.5 py-1 rounded-lg font-semibold">
                             <i class="fa-solid fa-plus mr-1"></i>교육 일정 등록
                         </button>
                     </div>
@@ -365,6 +396,17 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Self-Audit Performance Feedback Alert -->
+            <div id="budgetAuditBox" class="p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-blue-50 border-blue-200 text-blue-900">
+                <div class="text-xl shrink-0 text-blue-600">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div class="text-xs">
+                    <span class="font-bold block text-[13px]" id="budgetAuditTitle">사업단 자가정산 피드백</span>
+                    <span id="budgetAuditText">품목을 등록하시면 집행 건전성 자가진단 리포트가 자동으로 계산됩니다.</span>
                 </div>
             </div>
 
@@ -558,6 +600,46 @@
     </div>
 </div>
 
+<!-- GLOBAL MODAL: EMERGENCY DISASTER GUIDE POPUP (NEW) -->
+<div id="incidentGuideModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200 max-h-[85vh] flex flex-col">
+        <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+            <h3 class="text-base font-bold flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                <span>정읍시 일자리 참여자 긴급 안전사고 대응 매뉴얼</span>
+            </h3>
+            <button onclick="closeIncidentGuide()" class="text-white hover:text-slate-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+        <div class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-600">
+            <div class="bg-red-50 border border-red-100 rounded-xl p-4">
+                <h4 class="font-extrabold text-red-800 text-[13px] mb-1.5"><i class="fa-solid fa-kit-medical mr-1.5"></i>비상 연락망 보고 체계 (골든타임 10분)</h4>
+                <p class="font-semibold text-red-950">사고 발생 → 현장 119 즉각 신고 → 일자리 담당 조은진 간사 보고 → 복지관 관장 보고 → 정읍시청 일자리정책과 보건보조금 부서 즉각 유선 보고</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border border-slate-200 rounded-xl p-3">
+                    <h5 class="font-extrabold text-slate-800 mb-1"><span class="text-red-500">1단계</span> 낙상 및 골절 사고</h5>
+                    <p>어르신을 임의로 움직이지 못하게 하고 평평한 곳에 안전 대기. 즉시 환부 고정 및 119 신고. 시청 제출용 사고현위치 사진 대장 작성 대비 촬영 실시.</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3">
+                    <h5 class="font-extrabold text-slate-800 mb-1"><span class="text-orange-500">2단계</span> 폭염/미세먼지 기상 특보</h5>
+                    <p>기상경보 발령 시 야외 활동 전면 즉각 정지. 휴게소로 즉시 어르신 대피 조치. 당일 일급은 100% 정상지급 처리하며 익일 실내 소양대체 교육 스케줄링 편성.</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3">
+                    <h5 class="font-extrabold text-slate-800 mb-1"><span class="text-purple-500">3단계</span> 대인 갈등 및 폭언</h5>
+                    <p>참여자간 분쟁 발생 시 물리적 안전 거리 확보 후 일지 기록. 담당 간사 수시 현장점검을 통해 활동처 변경 또는 주의 조치서 발급 보존.</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-3">
+                    <h5 class="font-extrabold text-slate-800 mb-1"><span class="text-blue-500">4단계</span> 공용비품 상해 및 소실</h5>
+                    <p>안전 조끼, 마스크, 집게 등 노인 안전 비품 훼손 시 운영비 예산 항목 지출결의 기안문 즉각 수립. 시청 안전 교육 의무 조항 부합 유무 사후 검토.</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-50 px-6 py-4 flex justify-end border-t border-slate-100">
+            <button onclick="closeIncidentGuide()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-bold">확인 완료</button>
+        </div>
+    </div>
+</div>
+
 <!-- GLOBAL MODAL: BUDGET ITEM -->
 <div id="budgetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden transform scale-95 transition-transform duration-200">
@@ -677,8 +759,15 @@
         "공통행정": 8000000
     };
 
-    // Initialize Firebase
-    const firebaseConfig = JSON.parse(__firebase_config);
+    // Initialize Firebase Safeguard
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
+    };
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -768,7 +857,7 @@
                     document.getElementById("weatherAlertText").innerText = weatherAlertText;
                     // Change status light color if warning detected
                     const dot = document.getElementById("weatherStatusDot");
-                    if (weatherAlertText.includes("경보") || weatherAlertText.includes("주의보") || weatherAlertText.includes("악천후")) {
+                    if (weatherAlertText.includes("경보") || weatherAlertText.includes("주의보") || weatherAlertText.includes("악천후") || weatherAlertText.includes("매우나쁨") || weatherAlertText.includes("중단")) {
                         dot.className = "inline-flex h-2 w-2 rounded-full bg-red-500 animate-ping";
                     } else {
                         dot.className = "inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse";
@@ -786,7 +875,7 @@
     }
 
     // Main rendering manager
-    window.renderAll = function() {
+    function renderAll() {
         updateCounts();
         renderMonthlyCalendar();
         renderWeeklyCalendar();
@@ -798,7 +887,7 @@
         renderSidebarDdays();
         renderBudgetView();
         updatePeriodLabels();
-    };
+    }
 
     function updateCounts() {
         // Simple client side filters based on current month/year
@@ -1176,7 +1265,7 @@
         });
     }
 
-    window.addChecklistItem = async function() {
+    async function addChecklistItem() {
         const text = prompt("새로운 연계 체크리스트 작업을 입력해 주세요:");
         if (!text || !text.trim()) return;
 
@@ -1189,24 +1278,24 @@
         } catch (e) {
             console.error("Checklist item creation failed", e);
         }
-    };
+    }
 
-    window.toggleChecklistItem = async function(item) {
+    async function toggleChecklistItem(item) {
         try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'checklist', item.id);
             await updateDoc(docRef, { done: !item.done });
         } catch (e) {
             console.error("Checklist state switch failed", e);
         }
-    };
+    }
 
-    window.deleteChecklistItem = async function(id) {
+    async function deleteChecklistItem(id) {
         try {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'checklist', id));
         } catch (e) {
             console.error("Checklist delete failed", e);
         }
-    };
+    }
 
     // Emergency Incidents Management
     function renderIncidents() {
@@ -1226,7 +1315,7 @@
 
         list.slice(0, 4).forEach(inc => {
             const item = document.createElement("div");
-            item.className = "p-3 bg-red-50/50 rounded-xl border border-red-100 flex flex-col gap-1.5 relative";
+            item.className = "p-3 bg-red-50/50 rounded-xl border border-red-100 flex flex-col gap-1.5 relative text-left";
             item.innerHTML = `
                 <div class="flex justify-between items-center">
                     <span class="text-[10px] font-extrabold text-red-700 bg-red-100 px-2 py-0.5 rounded-full">${inc.type}</span>
@@ -1235,14 +1324,15 @@
                 <p class="text-xs text-slate-700 font-medium leading-relaxed">${inc.text}</p>
                 <div class="flex justify-between items-center text-[10px] text-slate-400 font-bold mt-1 border-t border-red-100/50 pt-1">
                     <span>${inc.unit}</span>
-                    <button onclick="deleteIncident('${inc.id}')" class="text-red-500 hover:underline">삭제</button>
+                    <button class="text-red-500 hover:underline delete-inc-btn">삭제</button>
                 </div>
             `;
+            item.querySelector(".delete-inc-btn").onclick = () => deleteIncident(inc.id);
             container.appendChild(item);
         });
     }
 
-    window.openIncidentModal = function() {
+    function openIncidentModal() {
         document.getElementById("incident-date").value = selectedDateStr;
         document.getElementById("incident-text").value = "";
         
@@ -1252,16 +1342,33 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.closeIncidentModal = function() {
+    function closeIncidentModal() {
         const modal = document.getElementById("incidentModal");
         modal.classList.add("opacity-0");
         modal.querySelector("div").classList.add("scale-95");
         setTimeout(() => modal.classList.add("hidden"), 200);
-    };
+    }
 
-    window.saveIncident = async function(e) {
+    // Incident Guide Modal Functions (New Feature 2)
+    function openIncidentGuide() {
+        const modal = document.getElementById("incidentGuideModal");
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+            modal.classList.remove("opacity-0");
+            modal.querySelector("div").classList.remove("scale-95");
+        }, 50);
+    }
+
+    function closeIncidentGuide() {
+        const modal = document.getElementById("incidentGuideModal");
+        modal.classList.add("opacity-0");
+        modal.querySelector("div").classList.add("scale-95");
+        setTimeout(() => modal.classList.add("hidden"), 200);
+    }
+
+    async function saveIncident(e) {
         e.preventDefault();
         const unit = document.getElementById("incident-unit").value;
         const type = document.getElementById("incident-type").value;
@@ -1276,16 +1383,16 @@
         } catch (err) {
             console.error("Failed to save incident", err);
         }
-    };
+    }
 
-    window.deleteIncident = async function(id) {
+    async function deleteIncident(id) {
         if (!confirm("해당 사건/특이사항 기록을 대장에서 완전히 삭제하시겠습니까?")) return;
         try {
             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'incidents', id));
         } catch (err) {
             console.error("Failed to delete incident", err);
         }
-    };
+    }
 
     // 4. EDUCATION & ADMINISTRATIVE SECTIONS
     function renderEducationList() {
@@ -1311,12 +1418,12 @@
             const percentage = targetVal > 0 ? Math.round((completedVal / targetVal) * 100) : 0;
 
             const card = document.createElement("div");
-            card.className = "p-4 border border-slate-100 bg-white rounded-xl shadow-sm flex flex-col gap-3 relative hover:shadow-md transition-all";
+            card.className = "p-4 border border-slate-100 bg-white rounded-xl shadow-sm flex flex-col gap-3 relative hover:shadow-md transition-all text-left";
             card.innerHTML = `
                 <div class="flex justify-between items-start">
                     <div>
                         <span class="text-[9px] bg-rose-50 text-rose-700 border border-rose-100 px-2 py-0.5 rounded font-bold uppercase">${edu.unit}</span>
-                        <h5 class="text-sm font-bold text-slate-800 mt-1 cursor-pointer hover:text-rose-600 transition-colors" onclick="openEditModal(${JSON.stringify(edu).replace(/"/g, '&quot;')})">${edu.title}</h5>
+                        <h5 class="text-sm font-bold text-slate-800 mt-1 cursor-pointer hover:text-rose-600 transition-colors edu-title-click">${edu.title}</h5>
                     </div>
                     <span class="text-xs text-slate-400 font-bold">${edu.date}</span>
                 </div>
@@ -1337,9 +1444,14 @@
                 
                 <div class="flex justify-between items-center text-[10px] text-slate-400 font-semibold border-t border-slate-50 pt-2">
                     <span><i class="fa-solid fa-location-dot mr-1"></i> 장소: ${edu.location || '복지관 내'}</span>
-                    <button onclick="openEditModal(${JSON.stringify(edu).replace(/"/g, '&quot;')})" class="text-rose-600 font-bold hover:underline">상세 및 편집</button>
+                    <button class="text-rose-600 font-bold hover:underline edu-edit-click">상세 및 편집</button>
                 </div>
             `;
+            
+            // Safe functional bindings instead of fragile inline strings
+            card.querySelector(".edu-title-click").onclick = () => openEditModal(edu);
+            card.querySelector(".edu-edit-click").onclick = () => openEditModal(edu);
+
             container.appendChild(card);
         });
     }
@@ -1385,7 +1497,7 @@
             else if (dl.priority === "normal") priorityTag = `<span class="text-[9px] bg-purple-50 text-purple-600 border border-purple-200 px-2 py-0.5 rounded font-extrabold">보통</span>`;
 
             const item = document.createElement("div");
-            item.className = "flex justify-between items-center p-3 border border-slate-100 bg-slate-50/40 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer select-none";
+            item.className = "flex justify-between items-center p-3 border border-slate-100 bg-slate-50/40 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer select-none text-left";
             item.ondblclick = () => openEditAdminDeadlineModal(dl);
             item.innerHTML = `
                 <div class="flex items-center gap-3">
@@ -1398,8 +1510,15 @@
                         </div>
                     </div>
                 </div>
-                <button onclick="openEditAdminDeadlineModal(${JSON.stringify(dl).replace(/"/g, '&quot;')})" class="text-slate-400 hover:text-indigo-600 p-1.5"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                <button class="text-slate-400 hover:text-indigo-600 p-1.5 edit-dl-btn"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
             `;
+            
+            // Programmatic click handler
+            item.querySelector(".edit-dl-btn").onclick = (e) => {
+                e.stopPropagation();
+                openEditAdminDeadlineModal(dl);
+            };
+
             container.appendChild(item);
         });
     }
@@ -1426,14 +1545,14 @@
             const item = document.createElement("div");
             item.className = "flex justify-between items-center border-b border-indigo-100/50 pb-1.5 last:border-none last:pb-0";
             item.innerHTML = `
-                <span class="truncate font-medium pr-2 block max-w-[120px]">${dl.title}</span>
+                <span class="truncate font-medium pr-2 block max-w-[120px] text-xs">${dl.title}</span>
                 <span class="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black">${ddayLabel}</span>
             `;
             container.appendChild(item);
         });
     }
 
-    // 5. BUDGET VIEW CONTROLS & MANAGEMENT
+    // 5. BUDGET VIEW CONTROLS, MANAGEMENT & AUDITING (New Feature 3)
     function renderBudgetView() {
         document.getElementById("unit-budget-title").innerText = `[${activeBudgetTab}] 사업단 품목별 상세 예산`;
 
@@ -1465,6 +1584,33 @@
             bar.className = "bg-red-600 h-2 rounded-full";
         } else {
             bar.className = "bg-indigo-600 h-2 rounded-full";
+        }
+
+        // Feature 3: Self-Audit Budget Assessment & Smart Advice System
+        const auditBox = document.getElementById("budgetAuditBox");
+        const auditTitle = document.getElementById("budgetAuditTitle");
+        const auditText = document.getElementById("budgetAuditText");
+
+        if (activeItems.length === 0) {
+            auditBox.className = "p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-slate-100 border-slate-200 text-slate-700";
+            auditTitle.innerText = "예산 항목 분석기";
+            auditText.innerText = "현재 사업단에 등록된 지출 항목이 없습니다. 우측의 '새 예산 품목 등록'으로 집행 내역 작성을 시작해 주세요.";
+        } else if (ratio > 100) {
+            auditBox.className = "p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-red-50 border-red-200 text-red-900 animate-pulse";
+            auditTitle.innerText = "🚨 예산 한도 초과 경고 (지자체 예비비 검토 요망)";
+            auditText.innerText = `현재 배정 금액 대비 ₩${Math.abs(remaining).toLocaleString()}원 초과 지출이 감지되었습니다. 정읍시 사회복지 보조금 집행 기준에 부합하는지 즉각 분기 정산 명세서를 확인하고, 불요불급한 지출을 억제해 주세요.`;
+        } else if (ratio >= 85) {
+            auditBox.className = "p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-amber-50 border-amber-200 text-amber-950";
+            auditTitle.innerText = "⚠️ 예산 집행 한계 도달 (적정 소진 상태)";
+            auditText.innerText = `현재 ${ratio}%가 집행되어 연간 목표 집행 구간에 도달했습니다. 남아있는 예산 잔액은 ₩${remaining.toLocaleString()}원이며, 혹한기 안전 장비 마련 외 추가적 일회성 구매는 삼가해 주세요.`;
+        } else if (ratio < 30) {
+            auditBox.className = "p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-indigo-50 border-indigo-200 text-indigo-950";
+            auditTitle.innerText = "💡 예산 소진 속도 지연 (지연 통제 대상)";
+            auditText.innerText = `현재 집행률은 ${ratio}%로 비교적 소진 속도가 낮습니다. 보조금 반납 리스크가 존재할 수 있으니 참여자 건강 관리 비품 확대 지원, 복지시설 현장 안전 환경 개선을 위한 계획안 수정을 논의해 보십시오.`;
+        } else {
+            auditBox.className = "p-4 rounded-xl border flex items-center gap-3 shadow-sm bg-emerald-50 border-emerald-200 text-emerald-900";
+            auditTitle.innerText = "✅ 안정적인 예산 흐름 통제 중";
+            auditText.innerText = `현재 집행율 ${ratio}%로, 정읍시 보조금 지침 기준 매우 건전하고 일관된 재정 흐름을 보이고 있습니다.`;
         }
 
         // Table injection
@@ -1500,14 +1646,18 @@
                     </div>
                 </td>
                 <td class="py-3 px-4 text-center">
-                    <button onclick='openEditBudgetModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="text-indigo-600 hover:text-indigo-800 text-xs font-bold">수정</button>
+                    <button class="text-indigo-600 hover:text-indigo-800 text-xs font-bold edit-budget-btn">수정</button>
                 </td>
             `;
+            
+            // Direct functional assignment to guarantee safety
+            tr.querySelector(".edit-budget-btn").onclick = () => openEditBudgetModal(item);
+
             tbody.appendChild(tr);
         });
     }
 
-    window.editUnitAllocatedBudget = async function() {
+    async function editUnitAllocatedBudget() {
         const currentAlloc = unitAllocBudget[activeBudgetTab] || 0;
         const val = prompt(`[${activeBudgetTab}] 사업단의 연간 전체 배정 예산액을 원화 단위로 수정해 주세요 (숫자만 입력):`, currentAlloc);
         if (val === null) return;
@@ -1526,10 +1676,114 @@
         } catch (err) {
             console.error("Budget allocation save failed", err);
         }
+    }
+
+    // Feature 1: Severe Weather Simulator Logic
+    async function triggerWeatherSimulation(type) {
+        let alertMsg = "";
+        let showBanner = false;
+        let forcedTasks = [];
+
+        switch(type) {
+            case 'heatwave':
+                alertMsg = "⚠️ 정읍지역 폭염경보 발령 (실외 활동 11:30 이후 전면 단축 및 실내 안전교양교육 대체 필요)";
+                showBanner = true;
+                forcedTasks = ["[폭염 특보] 모든 실외 어르신 그늘 대피 상태 확인", "[폭염 특보] 실내 안전 소양 자료 배부 현장 확인"];
+                break;
+            case 'dust':
+                alertMsg = "😷 황사 및 초미세먼지 경보 (미세먼지 농도 매우나쁨 - 야외 활동 시 방역 마스크 지급 및 점검 의무)";
+                showBanner = true;
+                forcedTasks = ["[미세먼지 경보] 참여자 전원 KF94 마스크 현장 배출 대장 서명 수령"];
+                break;
+            case 'cold':
+                alertMsg = "❄️ 정읍 한파주의보 (야외 현장 점검 주기 단축 및 방한 보조 장구 필수 수령 확인)";
+                showBanner = true;
+                forcedTasks = ["[한파 특보] 참여자 핫팩 및 보온 장비 수령 확인"];
+                break;
+            default:
+                alertMsg = "오늘의 기상 정보: 양호 (실외 활동 정상 진행)";
+                showBanner = false;
+        }
+
+        // Save simulated status to Firestore
+        try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'global'), {
+                weatherAlertText: alertMsg
+            }, { merge: true });
+
+            // Automatically inject related mandatory safety checklist items to the current day
+            const checklistRef = collection(db, 'artifacts', appId, 'public', 'data', 'checklist');
+            for (const task of forcedTasks) {
+                // Prevent duplicate task creation by checking local cache first
+                const alreadyExists = checklist.some(c => c.date === selectedDateStr && c.text === task);
+                if (!alreadyExists) {
+                    await addDoc(checklistRef, {
+                        date: selectedDateStr,
+                        text: task,
+                        done: false
+                    });
+                }
+            }
+        } catch (err) {
+            console.error("Simulation database save failed", err);
+        }
+
+        const banner = document.getElementById("emergencyBanner");
+        const bannerText = document.getElementById("emergencyBannerText");
+        if (showBanner) {
+            bannerText.innerText = alertMsg;
+            banner.classList.remove("hidden");
+        } else {
+            banner.classList.add("hidden");
+        }
+    }
+
+    window.dismissEmergencyBanner = function() {
+        document.getElementById("emergencyBanner").classList.add("hidden");
     };
 
+    // Feature 4: CSV Administrative Reporting Engine
+    function exportCurrentViewToCSV() {
+        let csvContent = "\uFEFF"; // UTF-8 BOM
+        let fileName = "";
+
+        if (activeView === "monthly" || activeView === "weekly" || activeView === "daily") {
+            csvContent += "날짜,사업단,일정구분,제목,시작시간,종료시간,장소,대상\n";
+            events.forEach(ev => {
+                csvContent += `"${ev.date}","${ev.unit}","${translateEventType(ev.type)}","${ev.title.replace(/"/g, '""')}","${ev.start}","${ev.end || ''}","${(ev.location || '').replace(/"/g, '""')}","${(ev.target || '').replace(/"/g, '""')}"\n`;
+            });
+            fileName = `정읍시노인복지관_일자리_통합일정표_${selectedDateStr}.csv`;
+        } else if (activeView === "budget") {
+            csvContent += "사업단,예산과목(품목명),배정예산액(원),사용금액(원),남은잔액(원),집행율(%)\n";
+            budgetItems.forEach(item => {
+                const alloc = parseInt(item.allocated) || 0;
+                const usd = parseInt(item.used) || 0;
+                const diff = alloc - usd;
+                const pct = alloc > 0 ? Math.round((usd / alloc) * 100) : 0;
+                csvContent += `"${item.unit}","${item.title.replace(/"/g, '""')}",${alloc},${usd},${diff},${pct}%\n`;
+            });
+            fileName = `정읍시노인복지관_일자리_사업단예산보고_${selectedDateStr}.csv`;
+        } else {
+            csvContent += "일자,사업단,발생유형,내용\n";
+            incidents.forEach(inc => {
+                csvContent += `"${inc.date}","${inc.unit}","${inc.type}","${inc.text.replace(/"/g, '""')}"\n`;
+            });
+            fileName = `정읍시노인복지관_안전사고및특이사항대장_${selectedDateStr}.csv`;
+        }
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", fileName);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
     // SWITCH TABS & SUB-TABS INTERFACES
-    window.switchView = function(view) {
+    function switchView(view) {
         activeView = view;
         document.querySelectorAll(".nav-btn").forEach(btn => {
             btn.classList.remove("active", "text-indigo-600", "bg-indigo-50");
@@ -1547,9 +1801,9 @@
         document.getElementById(`view-section-${view}`).classList.remove("hidden");
 
         renderAll();
-    };
+    }
 
-    window.switchEduTab = function(tab) {
+    function switchEduTab(tab) {
         activeEduTab = tab;
         document.getElementById("edu-tab-business").className = tab === 'business' 
             ? "flex-1 py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all text-center" 
@@ -1560,9 +1814,9 @@
             : "flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition-all text-center";
 
         renderEducationList();
-    };
+    }
 
-    window.switchBudgetTab = function(unit) {
+    function switchBudgetTab(unit) {
         activeBudgetTab = unit;
         document.querySelectorAll(".budget-tab-btn").forEach(btn => {
             btn.className = "budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all";
@@ -1573,10 +1827,10 @@
             activeBtn.className = "budget-tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all";
         }
         renderBudgetView();
-    };
+    }
 
     // PERIOD AND CALENDAR DATE CONTROLS
-    window.changePeriod = function(direction) {
+    function changePeriod(direction) {
         currentMonth += direction;
         if (currentMonth < 0) {
             currentMonth = 11;
@@ -1589,17 +1843,17 @@
         const formatMonth = (currentMonth + 1).toString().padStart(2, '0');
         selectedDateStr = `${currentYear}-${formatMonth}-08`;
         renderAll();
-    };
+    }
 
-    window.setToday = function() {
+    function setToday() {
         currentYear = 2026;
         currentMonth = 5; // June
         selectedDateStr = "2026-06-08";
         renderAll();
-    };
+    }
 
     // UNIT FILTER LOGIC
-    window.setUnitFilter = function(unit) {
+    function setUnitFilter(unit) {
         selectedUnitFilter = unit;
         
         document.querySelectorAll(".unit-filter-btn").forEach(btn => {
@@ -1617,9 +1871,9 @@
         document.getElementById("clearFilterBtn").classList.remove("hidden");
 
         renderAll();
-    };
+    }
 
-    window.resetUnitFilter = function() {
+    function resetUnitFilter() {
         selectedUnitFilter = null;
         document.querySelectorAll(".unit-filter-btn").forEach(btn => {
             btn.classList.remove("border-indigo-500", "bg-indigo-50/50", "text-indigo-900");
@@ -1630,10 +1884,10 @@
         document.getElementById("clearFilterBtn").classList.add("hidden");
 
         renderAll();
-    };
+    }
 
     // WEATHER WIDGET MODAL / INLINE EDIT
-    window.editWeatherAlert = async function() {
+    async function editWeatherAlert() {
         const text = prompt("새로운 정읍시 실시간 일자리 기상/안전 알림 문구를 입력하세요:", weatherAlertText);
         if (text === null) return;
 
@@ -1644,10 +1898,10 @@
         } catch (err) {
             console.error("Failed to update global weather", err);
         }
-    };
+    }
 
     // SCHEDULE FORM WORKFLOW
-    window.openAddModal = function(forcedType = null, defaultDate = null) {
+    function openAddModal(forcedType = null, defaultDate = null) {
         document.getElementById("scheduleForm").reset();
         document.getElementById("event-id").value = "";
         
@@ -1675,9 +1929,9 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.openEditModal = function(ev) {
+    function openEditModal(ev) {
         document.getElementById("scheduleForm").reset();
         document.getElementById("event-id").value = ev.id;
         
@@ -1705,16 +1959,16 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.closeScheduleModal = function() {
+    function closeScheduleModal() {
         const modal = document.getElementById("scheduleModal");
         modal.classList.add("opacity-0");
         modal.querySelector("div").classList.add("scale-95");
         setTimeout(() => modal.classList.add("hidden"), 200);
-    };
+    }
 
-    window.toggleEduDetailsVisibility = function() {
+    function toggleEduDetailsVisibility() {
         const type = document.getElementById("event-type").value;
         const eduSection = document.getElementById("edu-details-section");
         if (type === "edu_business" || type === "edu_personal") {
@@ -1722,9 +1976,9 @@
         } else {
             eduSection.classList.add("hidden");
         }
-    };
+    }
 
-    window.saveSchedule = async function(e) {
+    async function saveSchedule(e) {
         e.preventDefault();
         const id = document.getElementById("event-id").value;
         
@@ -1756,9 +2010,9 @@
         } catch (err) {
             console.error("Save schedule error", err);
         }
-    };
+    }
 
-    window.deleteSchedule = async function() {
+    async function deleteSchedule() {
         const id = document.getElementById("event-id").value;
         if (!id) return;
         if (!confirm("정말로 이 복지사업 및 관리 일정을 데이터베이스에서 완전히 삭제할까요?")) return;
@@ -1769,10 +2023,10 @@
         } catch (err) {
             console.error("Delete schedule error", err);
         }
-    };
+    }
 
     // BUDGET MODAL WORKFLOW
-    window.openBudgetModalFromActiveTab = function() {
+    function openBudgetModalFromActiveTab() {
         document.getElementById("budgetForm").reset();
         document.getElementById("budget-id").value = "";
         document.getElementById("budget-unit").value = activeBudgetTab;
@@ -1786,9 +2040,9 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.openEditBudgetModal = function(item) {
+    function openEditBudgetModal(item) {
         document.getElementById("budgetForm").reset();
         document.getElementById("budget-id").value = item.id;
         document.getElementById("budget-unit").value = item.unit;
@@ -1805,16 +2059,16 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.closeBudgetModal = function() {
+    function closeBudgetModal() {
         const modal = document.getElementById("budgetModal");
         modal.classList.add("opacity-0");
         modal.querySelector("div").classList.add("scale-95");
         setTimeout(() => modal.classList.add("hidden"), 200);
-    };
+    }
 
-    window.saveBudgetItem = async function(e) {
+    async function saveBudgetItem(e) {
         e.preventDefault();
         const id = document.getElementById("budget-id").value;
         const payload = {
@@ -1835,9 +2089,9 @@
         } catch (err) {
             console.error("Save budget item error", err);
         }
-    };
+    }
 
-    window.deleteBudgetItem = async function() {
+    async function deleteBudgetItem() {
         const id = document.getElementById("budget-id").value;
         if (!id) return;
         if (!confirm("해당 예산 품목 및 집행 정보 내역을 완전 삭제 처리할까요?")) return;
@@ -1848,10 +2102,10 @@
         } catch (err) {
             console.error("Delete budget item error", err);
         }
-    };
+    }
 
     // ADMIN DEADLINE MODAL WORKFLOW
-    window.openAdminDeadlineModal = function() {
+    function openAdminDeadlineModal() {
         document.getElementById("adminDeadlineForm").reset();
         document.getElementById("deadline-id").value = "";
         document.getElementById("deadline-date").value = selectedDateStr;
@@ -1865,9 +2119,9 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.openEditAdminDeadlineModal = function(dl) {
+    function openEditAdminDeadlineModal(dl) {
         document.getElementById("adminDeadlineForm").reset();
         document.getElementById("deadline-id").value = dl.id;
         document.getElementById("deadline-title").value = dl.title;
@@ -1883,16 +2137,16 @@
             modal.classList.remove("opacity-0");
             modal.querySelector("div").classList.remove("scale-95");
         }, 50);
-    };
+    }
 
-    window.closeAdminDeadlineModal = function() {
+    function closeAdminDeadlineModal() {
         const modal = document.getElementById("adminDeadlineModal");
         modal.classList.add("opacity-0");
         modal.querySelector("div").classList.add("scale-95");
         setTimeout(() => modal.classList.add("hidden"), 200);
-    };
+    }
 
-    window.saveAdminDeadline = async function(e) {
+    async function saveAdminDeadline(e) {
         e.preventDefault();
         const id = document.getElementById("deadline-id").value;
         const payload = {
@@ -1912,9 +2166,9 @@
         } catch (err) {
             console.error("Save admin deadline error", err);
         }
-    };
+    }
 
-    window.deleteAdminDeadline = async function() {
+    async function deleteAdminDeadline() {
         const id = document.getElementById("deadline-id").value;
         if (!id) return;
         if (!confirm("해당 법정/행정 일정 과업을 완전히 삭제하시겠습니까?")) return;
@@ -1925,11 +2179,65 @@
         } catch (err) {
             console.error("Delete admin deadline error", err);
         }
-    };
+    }
 
-    // DOM Ready execution fallback
+    // Safely bridge lexical module functions to Global scope (window) for Inline Event Handlers
+    window.switchView = switchView;
+    window.switchEduTab = switchEduTab;
+    window.switchBudgetTab = switchBudgetTab;
+    window.changePeriod = changePeriod;
+    window.setToday = setToday;
+    window.setUnitFilter = setUnitFilter;
+    window.resetUnitFilter = resetUnitFilter;
+    window.editWeatherAlert = editWeatherAlert;
+    
+    window.openAddModal = openAddModal;
+    window.openEditModal = openEditModal;
+    window.closeScheduleModal = closeScheduleModal;
+    window.saveSchedule = saveSchedule;
+    window.deleteSchedule = deleteSchedule;
+    window.toggleEduDetailsVisibility = toggleEduDetailsVisibility;
+
+    window.openBudgetModalFromActiveTab = openBudgetModalFromActiveTab;
+    window.openEditBudgetModal = openEditBudgetModal;
+    window.closeBudgetModal = closeBudgetModal;
+    window.saveBudgetItem = saveBudgetItem;
+    window.deleteBudgetItem = deleteBudgetItem;
+    window.editUnitAllocatedBudget = editUnitAllocatedBudget;
+
+    window.openAdminDeadlineModal = openAdminDeadlineModal;
+    window.openEditAdminDeadlineModal = openEditAdminDeadlineModal;
+    window.closeAdminDeadlineModal = closeAdminDeadlineModal;
+    window.saveAdminDeadline = saveAdminDeadline;
+    window.deleteAdminDeadline = deleteAdminDeadline;
+
+    window.addChecklistItem = addChecklistItem;
+    window.toggleChecklistItem = toggleChecklistItem;
+    window.deleteChecklistItem = deleteChecklistItem;
+
+    window.openIncidentModal = openIncidentModal;
+    window.closeIncidentModal = closeIncidentModal;
+    window.saveIncident = saveIncident;
+    window.deleteIncident = deleteIncident;
+
+    // Bridge new features
+    window.triggerWeatherSimulation = triggerWeatherSimulation;
+    window.dismissEmergencyBanner = dismissEmergencyBanner;
+    window.exportCurrentViewToCSV = exportCurrentViewToCSV;
+    window.openIncidentGuide = openIncidentGuide;
+    window.closeIncidentGuide = closeIncidentGuide;
+
+    // DOM Ready execution
     window.onload = function() {
         renderAll();
+
+        // Education Tab Reg Button Handler setup
+        const eduRegBtn = document.getElementById("educationRegBtn");
+        if (eduRegBtn) {
+            eduRegBtn.onclick = () => {
+                openAddModal(activeEduTab === 'business' ? 'edu_business' : 'edu_personal');
+            };
+        }
     };
 </script>
 </body>
